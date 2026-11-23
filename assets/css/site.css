@@ -718,23 +718,27 @@ html[lang="zh-CN"] :is(.site-header,.footer-brand) .brand-name small{
  .page-visual>div{zoom:clamp(.55,min(calc((100vw - 220px) / 1300px),calc(100svh / 1000px)),1)}
 }
 
-/* Community members and cohort milestones. */
+/* Team recruitment and member directory. */
 .team-intro{padding:64px 0 40px;background:var(--navy-950);color:#fff}
 .team-intro .kicker{color:var(--gold-300);font-size:11px;font-weight:700;letter-spacing:.15em}
 .team-intro h1{font-size:clamp(32px,3.5vw,48px);line-height:1.2;letter-spacing:-.04em;margin:16px 0}
 .team-intro p{max-width:650px;color:var(--blue-200);font-size:16px;margin:0}
 .team-section{padding:40px 0 56px}
+.team-section+.team-section{padding-top:0}
 .team-toolbar{margin-bottom:16px}
 .team-toolbar h2{font-size:30px;font-weight:700;line-height:36px;margin:0}
+.team-recruit p{margin:0;color:var(--muted);font-size:14px;line-height:1.8}
+.team-recruit a{color:var(--blue-700);text-decoration:underline;text-underline-offset:3px}
 .member-grid{--member-row-height:59px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));grid-auto-rows:var(--member-row-height);max-width:1240px;list-style:none;padding:0;margin:0;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,var(--line) 0,var(--line) 1px,transparent 1px,transparent var(--member-row-height));background-clip:padding-box}
 .member-grid>li{min-width:0}
-.member-card{display:flex;align-items:center;gap:12px;min-width:0;min-height:var(--member-row-height);padding:10px 16px 10px 0}
+.member-card{display:flex;align-items:center;gap:12px;min-width:0;min-height:var(--member-row-height);padding:6px 16px 6px 0}
 .member-portrait{flex:0 0 36px;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--navy-850)}
 .member-portrait img{display:block;width:100%;height:100%;object-fit:cover}
-.member-monogram{display:grid;place-items:center;color:var(--blue-200);font-size:16px;font-weight:400}
+.member-monogram{display:grid;place-items:center;background:var(--blue-100);color:var(--navy-850);font-size:14px;font-weight:600;line-height:1}
 .member-copy{min-width:0}
 .member-copy h3{font-size:14px;font-weight:400;line-height:20px;margin:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .member-degree{font-size:11px;line-height:16px;color:var(--muted);margin:2px 0 0;white-space:nowrap}
+.member-degree-multiline{font-size:10px;line-height:12px;white-space:pre-line}
 a.member-card:hover h3,a.member-card:focus-visible h3{color:var(--blue-700)}
 a.member-card:focus-visible{outline:2px solid var(--blue-600);outline-offset:-2px;border-radius:4px}
 @media(min-width:1051px){.team-intro{padding-top:52px}}

@@ -50,6 +50,7 @@ const server = http.createServer((req, res) => {
         assert.equal(await page.locator('.site-footer').count(), 1, filename);
         assert.ok((await page.title()).length > 4, 'Missing document title: ' + filename);
         assert.equal(await page.locator('#langToggle').count(), 1, filename);
+        assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), 'Community');
         if (width === 1280) {
           for (const height of [600, 844]) {
             await page.setViewportSize({width, height});
@@ -65,6 +66,7 @@ const server = http.createServer((req, res) => {
         await page.locator('#langToggle').click();
         assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN', filename);
         assert.equal((await page.locator('.nav-links a').first().textContent()).trim(), '首页', filename);
+        assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), '共建与联系');
         if (width === 1280) assert.equal(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth), true,
           'Chinese sidebar must fit its width');
         if (width === 390) {
@@ -77,19 +79,23 @@ const server = http.createServer((req, res) => {
           assert.match(await page.locator('[data-talk-title]').textContent(), /UniWAM/);
         }
         if (filename === 'team.html') {
-          assert.equal(await page.locator('.member-card').count(), 5);
+          assert.equal(await page.locator('.member-card').count(), 7);
+          assert.equal(await page.locator('#team-rail .member-card').count(), 6);
+          assert.equal(await page.locator('#team-rail .member-copy h3').nth(1).textContent(), '\u5085\u8c22\u61ff (Shine)', 'Shine follows hanqing');
+          assert.equal(await page.locator('section[aria-labelledby="community-members-title"] .member-card').count(), 1);
           assert.equal(await page.locator('.member-placeholder, .member-expand, .member-dialog').count(), 0);
-          assert.equal(await page.locator('.member-grid').evaluate(grid => grid.scrollWidth <= grid.clientWidth), true);
+          assert.equal(await page.locator('.member-grid').evaluateAll(grids => grids.every(grid => grid.scrollWidth <= grid.clientWidth)), true);
           assert.equal(await page.locator('.member-portrait').first().evaluate(avatar => avatar.getBoundingClientRect().width), 36);
-          assert.equal(await page.locator('[data-i18n="teamRedBirdMphil"]').count(), 4);
+          assert.equal(await page.locator('[data-i18n="teamMphil"]').count(), 5);
           assert.equal(await page.locator('[data-i18n="teamPhd"]').count(), 1);
-          assert.equal(await page.locator('.member-grid a[href]').count(), 2);
+          assert.equal(await page.locator('.member-grid a[href]').count(), 4);
+          assert.equal(await page.locator('.member-grid a[href="https://www.futseyi.com/"] img').evaluate(image => new URL(image.src).pathname), '/assets/images/team/shine.jpg');
           assert.equal(await page.locator('.member-grid div.member-card').count(), 3);
           for (const language of ['en', 'zh-CN']) {
             if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#langToggle').click();
             assert.equal(await page.locator('.member-copy h3, .member-degree').evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth)), true,
-              'Member names and identities fit without wrapping or clipping');
-            assert.equal(await page.locator('.member-degree').evaluateAll(items => items.every(item => item.getBoundingClientRect().height === 16)), true);
+              'Member names and identities fit without horizontal clipping');
+            assert.equal(await page.locator('.member-degree').evaluateAll(items => items.every(item => item.getBoundingClientRect().height <= 24 && item.scrollHeight <= item.clientHeight)), true);
             assert.equal(await page.locator('.member-card').evaluateAll(items => new Set(items.map(item => item.getBoundingClientRect().height)).size), 1,
               'Member rows have equal heights');
           }
@@ -163,7 +169,7 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.talk-window').count(), 0, 'Player is disposed on leave');
       await page.goBack();
       await page.waitForSelector('.member-grid');
-      assert.equal(await page.locator('.member-card').count(), 5, 'History restores the static member list');
+      assert.equal(await page.locator('.member-card').count(), 7, 'History restores the static member list');
       assert.equal(await page.locator('#menuToggle').getAttribute('aria-expanded'), 'false');
       await page.goForward();
       await page.waitForSelector('#networkCanvas');
