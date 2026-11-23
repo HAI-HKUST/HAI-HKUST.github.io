@@ -275,13 +275,13 @@ function pageName() {
   return path.replace(/\.html$/i, '') || 'index';
 }
 
-function bindPlayerControls() {
+function bindPlayerControls(signal) {
   document.addEventListener('click', (event) => {
     if (event.target.closest('[data-close-talk]')) closeTalkWindow();
-  });
+  }, { signal });
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeTalkWindow();
-  });
+  }, { signal });
 }
 
 export function refreshTalks() {
@@ -293,7 +293,11 @@ export function refreshTalks() {
   }
 }
 
-export function initTalks() {
+export function initTalks(signal) {
+  signal.addEventListener('abort', () => {
+    closeTalkWindow(false);
+    document.querySelector('.talk-window')?.remove();
+  }, { once: true });
   const page = pageName();
   if (page === 'talk') {
     initTalkPage();
@@ -305,7 +309,7 @@ export function initTalks() {
   refreshTalks();
   bindList(document.querySelector('[data-talks-list="past"]'));
   bindList(document.querySelector('[data-talks-list="upcoming"]'));
-  bindPlayerControls();
+  bindPlayerControls(signal);
   const hashId = location.hash.replace('#talk=', '');
   if (isTalkId(hashId) && getTalkById(hashId)) openTalk(hashId);
 }

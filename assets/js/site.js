@@ -1,6 +1,12 @@
 import { translations } from './i18n.js';
 import { initTalks, refreshTalks } from './talks.js';
 import { hardenExternalLinks, isEmbedded } from './util.js';
+import { initTeam } from './team.js';
+
+let pageController;
+function listen(target, event, handler, options = {}) {
+  target.addEventListener(event, handler, { ...options, signal: pageController.signal });
+}
 
 function getPage() {
   const path = location.pathname.split('/').pop() || 'index.html';
@@ -10,7 +16,7 @@ function getPage() {
 
 function navLink(file, key, page) {
   const active = (file === 'index.html' && (page === 'index' || page === '')) || page === file.replace('.html', '');
-  return `<a href="${file}" class="${active ? 'active' : ''}" data-i18n="${key}"></a>`;
+  return `<a href="${file}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''} data-i18n="${key}"></a>`;
 }
 
 function injectLayout() {
@@ -19,6 +25,9 @@ function injectLayout() {
     return;
   }
   const page = getPage();
+  if (!document.querySelector('.scroll-progress')) document.body.insertAdjacentHTML('afterbegin', '<div class="scroll-progress" aria-hidden="true"><span></span></div>');
+  if (!document.querySelector('.cursor-glow')) document.body.insertAdjacentHTML('afterbegin', '<div class="cursor-glow" aria-hidden="true"></div>');
+  if (!document.querySelector('.back-to-top')) document.body.insertAdjacentHTML('beforeend', '<button class="back-to-top" aria-label="Back to top">↑</button>');
   const header = document.querySelector('[data-site-header]');
   const footer = document.querySelector('[data-site-footer]');
   const githubIcon = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>';
@@ -97,23 +106,7 @@ function setLanguage(lang) {
   if (toggle) toggle.textContent = lang === 'zh' ? 'EN' : '中文';
   rememberLanguage(lang);
   refreshTalks();
-}
-
-function initReveal() {
-  const items = document.querySelectorAll('.reveal');
-  if (!('IntersectionObserver' in window)) {
-    items.forEach((i) => i.classList.add('visible'));
-    return;
-  }
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
-        observer.unobserve(entry.target);
-      }
-    });
-  }, { threshold: .12, rootMargin: '0px 0px -5% 0px' });
-  items.forEach((i) => observer.observe(i));
+  dispatchEvent(new Event('hai:language'));
 }
 
 function initCounters() {
@@ -123,9 +116,14 @@ function initCounters() {
     if (el.dataset.counted) return;
     el.dataset.counted = 'true';
     const target = Number(el.dataset.counter || 0);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = String(target);
+      return;
+    }
     const start = performance.now();
     const duration = 1100;
     const tick = (now) => {
+      if (!el.isConnected) return;
       const p = Math.min(1, (now - start) / duration);
       const eased = 1 - Math.pow(1 - p, 3);
       el.textContent = String(Math.round(target * eased)).padStart(target >= 10 ? 2 : 1, '0');
@@ -135,6 +133,7 @@ function initCounters() {
   };
   const io = new IntersectionObserver((entries) => entries.forEach((e) => e.isIntersecting && animate(e.target)), { threshold: .5 });
   counters.forEach((c) => io.observe(c));
+  pageController.signal.addEventListener('abort', () => io.disconnect(), { once: true });
 }
 
 function initScrollUI() {
@@ -142,38 +141,40 @@ function initScrollUI() {
   const progress = document.querySelector('.scroll-progress span');
   const topBtn = document.querySelector('.back-to-top');
   const footerBottom = document.querySelector('.footer-bottom');
-  let lastY = window.scrollY;
   const onScroll = () => {
     const y = window.scrollY;
     const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
     if (progress) progress.style.width = `${Math.min(100, y / max * 100)}%`;
     header?.classList.toggle('scrolled', y > 18);
-    if (y > 500 && y > lastY + 8) header?.classList.add('header-hidden');
-    else if (y < lastY - 8 || y < 120) header?.classList.remove('header-hidden');
     topBtn?.classList.toggle('visible', y > 650);
     if (topBtn && footerBottom) {
       const footerOffset = innerHeight - footerBottom.getBoundingClientRect().top - topBtn.offsetHeight / 2;
       const atBottom = y >= max - 1;
       topBtn.style.bottom = `${Math.max(atBottom ? 16 : 52, footerOffset)}px`;
     }
-    lastY = y;
   };
-  addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', onScroll);
+  listen(window, 'scroll', onScroll, { passive: true });
+  listen(window, 'resize', onScroll);
   onScroll();
-  topBtn?.addEventListener('click', () => scrollTo({ top: 0, behavior: 'smooth' }));
+  if (topBtn) listen(topBtn, 'click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' }));
 }
 
 function initAccordion() {
   document.querySelectorAll('.accordion-item button').forEach((btn) => {
+    const panel = btn.closest('.accordion-item').querySelector('.accordion-panel');
+    const content = document.createElement('div');
+    content.className = 'accordion-content';
+    content.append(...panel.childNodes);
+    panel.append(content);
+    panel.inert = true;
+    panel.setAttribute('aria-hidden', 'true');
     btn.setAttribute('aria-expanded', 'false');
     btn.addEventListener('click', () => {
       const item = btn.closest('.accordion-item');
-      const panel = item?.querySelector('.accordion-panel');
       const open = item?.classList.toggle('open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (panel) panel.setAttribute('aria-hidden', open ? 'false' : 'true');
-      if (panel) panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0px';
+      panel.setAttribute('aria-hidden', open ? 'false' : 'true');
+      panel.inert = !open;
     });
   });
 }
@@ -200,7 +201,7 @@ function initCardEffects() {
     el.addEventListener('mouseleave', () => { el.style.transform = ''; });
   });
   const glow = document.querySelector('.cursor-glow');
-  addEventListener('pointermove', (e) => {
+  listen(window, 'pointermove', (e) => {
     if (glow) {
       glow.style.left = e.clientX + 'px';
       glow.style.top = e.clientY + 'px';
@@ -211,7 +212,7 @@ function initCardEffects() {
 function initParallax() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(pointer: coarse)').matches) return;
   const items = document.querySelectorAll('[data-parallax]');
-  addEventListener('mousemove', (e) => {
+  listen(window, 'mousemove', (e) => {
     const x = e.clientX - innerWidth / 2;
     const y = e.clientY - innerHeight / 2;
     items.forEach((el) => {
@@ -244,6 +245,7 @@ function initNetworkCanvas() {
     }));
   }
   function frame() {
+    if (!canvas.isConnected) return;
     ctx.clearRect(0, 0, width, height);
     nodes.forEach((n) => {
       n.x += n.vx;
@@ -288,7 +290,7 @@ function initNetworkCanvas() {
     mouse.y = e.clientY - r.top;
   });
   canvas.addEventListener('pointerleave', () => { mouse = { x: -9999, y: -9999 }; });
-  addEventListener('resize', resize);
+  listen(window, 'resize', resize);
   resize();
   frame();
 }
@@ -296,23 +298,120 @@ function initNetworkCanvas() {
 function initMenu() {
   const menu = document.getElementById('menuToggle');
   const nav = document.getElementById('navLinks');
-  const closeMenu = () => {
-    nav?.classList.remove('open');
-    menu?.classList.remove('active');
-    menu?.setAttribute('aria-expanded', 'false');
-    menu?.setAttribute('aria-label', 'Open navigation');
-    document.body.classList.remove('menu-open');
+  if (!menu || !nav) return;
+  const mobile = matchMedia('(max-width: 1050px)');
+  const setMenu = (open, restoreFocus = false) => {
+    open = Boolean(open && mobile.matches);
+    document.body.classList.toggle('menu-open', open);
+    nav.inert = mobile.matches && !open;
+    menu.setAttribute('aria-expanded', String(open));
+    const chinese = document.documentElement.lang === 'zh-CN';
+    menu.setAttribute('aria-label', chinese ? (open ? '????' : '????') : (open ? 'Close navigation' : 'Open navigation'));
+    if (restoreFocus) menu.focus();
   };
-  menu?.addEventListener('click', () => {
-    const open = nav?.classList.toggle('open');
-    menu.classList.toggle('active', !!open);
-    menu.setAttribute('aria-expanded', open ? 'true' : 'false');
-    menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-    document.body.classList.toggle('menu-open', !!open);
+  const reset = () => {
+    document.body.classList.add('nav-reset');
+    setMenu(false);
+    requestAnimationFrame(() => document.body.classList.remove('nav-reset'));
+  };
+  menu.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+  document.addEventListener('click', event => {
+    if (document.body.classList.contains('menu-open') && !nav.contains(event.target) && !menu.contains(event.target)) setMenu(false);
   });
-  document.querySelectorAll('#navLinks a').forEach((a) => a.addEventListener('click', closeMenu));
-  matchMedia('(min-width: 1051px)').addEventListener('change', (event) => {
-    if (event.matches) closeMenu();
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && document.body.classList.contains('menu-open')) setMenu(false, true);
+  });
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (link && link.origin === location.origin) reset();
+  });
+  mobile.addEventListener('change', reset);
+  addEventListener('pagehide', reset);
+  addEventListener('pageshow', reset);
+  addEventListener('hai:route', reset);
+  addEventListener('hai:language', () => setMenu(document.body.classList.contains('menu-open')));
+  setMenu(false);
+}
+
+function initPage(lang = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en') {
+  pageController?.abort();
+  pageController = new AbortController();
+  setLanguage(lang);
+  initCounters();
+  initScrollUI();
+  initAccordion();
+  initCardEffects();
+  initParallax();
+  initNetworkCanvas();
+  hardenExternalLinks();
+  initTalks(pageController.signal);
+  initTeam(pageController.signal);
+}
+
+// Complete static documents remain the fallback; only the shared shell persists.
+function initNavigation() {
+  if (isEmbedded()) return;
+  const base = new URL('./', location.href);
+  const pages = new Set([...document.querySelectorAll('#navLinks a')]
+    .filter(link => link.origin === location.origin).map(link => link.pathname));
+  const route = url => url.pathname === base.pathname ? new URL('index.html', base).pathname : url.pathname;
+  let controller;
+  let activePath = location.pathname + location.search;
+  const navigate = async (url, pop = false, scroll = 0) => {
+    controller?.abort();
+    const request = new AbortController();
+    controller = request;
+    try {
+      const response = await fetch(url, { signal: request.signal });
+      if (!response.ok) throw new Error('Unable to load page');
+      const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const main = next.querySelector('main');
+      if (!main || !next.querySelector('[data-site-header]')) throw new Error('Invalid site page');
+      if (!pop) {
+        history.replaceState({ ...history.state, haiScroll: scrollY }, '', location.href);
+        history.pushState({ haiScroll: 0 }, '', url);
+      }
+      // Dispose dialogs and observers while their original document is connected.
+      pageController.abort();
+      document.querySelector('main').replaceWith(main);
+      activePath = url.pathname + url.search;
+      document.body.className = next.body.className;
+      document.title = next.title;
+      document.querySelector('meta[name="description"]')?.remove();
+      const description = next.querySelector('meta[name="description"]');
+      if (description) document.head.append(description);
+      document.querySelectorAll('#navLinks a').forEach(link => {
+        const active = route(new URL(link.href)) === route(url);
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+      initPage();
+      dispatchEvent(new Event('hai:route'));
+      scrollTo({ top: scroll, behavior: 'instant' });
+      main.tabIndex = -1;
+      main.focus({ preventScroll: true });
+    } catch (error) {
+      if (error.name !== 'AbortError') location.assign(url);
+    }
+  };
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin || !pages.has(route(url)) || url.search || url.hash) return;
+    event.preventDefault();
+    if (route(url) === route(new URL(location.href)) && !location.search) {
+      controller?.abort();
+      if (location.hash) history.replaceState(history.state, '', url);
+      scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    } else void navigate(url);
+  });
+  addEventListener('popstate', event => {
+    const url = new URL(location.href);
+    if (url.pathname + url.search === activePath) return;
+    if (pages.has(route(url)) && !url.search) void navigate(url, true, event.state?.haiScroll || 0);
+    else location.reload();
   });
 }
 
@@ -321,19 +420,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const requestedLang = new URLSearchParams(location.search).get('lang');
   let lang = (requestedLang === 'zh' || requestedLang === 'en')
     ? requestedLang : savedLanguage() || 'en';
-  setLanguage(lang);
   document.getElementById('langToggle')?.addEventListener('click', () => {
     lang = lang === 'zh' ? 'en' : 'zh';
     setLanguage(lang);
   });
+  initPage(lang);
   initMenu();
-  initReveal();
-  initCounters();
-  initScrollUI();
-  initAccordion();
-  initCardEffects();
-  initParallax();
-  initNetworkCanvas();
-  hardenExternalLinks();
-  initTalks();
+  initNavigation();
 });

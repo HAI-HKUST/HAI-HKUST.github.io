@@ -1,6 +1,6 @@
-const rail = document.querySelector('.team-rail');
-
-if (rail) {
+export function initTeam(signal) {
+  const rail = document.querySelector('.team-rail');
+  if (!rail) return;
   const members = [...rail.children];
   members.forEach((card, index) => {
     const trigger = document.createElement('button');
@@ -77,6 +77,7 @@ if (rail) {
   let lastTime;
 
   function frame(time) {
+    if (signal.aborted) return;
     const elapsed = lastTime === undefined ? 0 : Math.min((time - lastTime) / 1000, .05);
     lastTime = time;
     strips.forEach((strip) => {
@@ -114,6 +115,11 @@ if (rail) {
   dialog.setAttribute('aria-labelledby', 'member-detail-name');
   dialog.innerHTML = '<button type="button" class="member-close">×</button><div class="member-detail"></div>';
   document.body.append(dialog);
+  signal.addEventListener('abort', () => {
+    observer.disconnect();
+    dialog.remove();
+    document.body.classList.remove('member-detail-open');
+  }, { once: true });
   const close = dialog.querySelector('.member-close');
   const detail = dialog.querySelector('.member-detail');
   let opener;
