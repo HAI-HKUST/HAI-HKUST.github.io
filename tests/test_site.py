@@ -3,6 +3,7 @@ import importlib.util
 from pathlib import Path
 import re
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("hai_build", ROOT / "scripts/build_site.py")
@@ -13,6 +14,13 @@ spec.loader.exec_module(site)
 class SiteContracts(unittest.TestCase):
     def test_pages_assets_translations(self):
         site.verify(ROOT)
+
+    def test_missing_script_image_is_rejected(self):
+        image = ROOT / "assets/images/brand/hai-hkust.png"
+        is_file = Path.is_file
+        with patch.object(Path, "is_file", lambda path: path != image and is_file(path)):
+            with self.assertRaisesRegex(ValueError, "Invalid local reference"):
+                site.verify(ROOT)
 
     def test_single_shared_layout(self):
         shared = (ROOT / "assets/js/site.js").read_text(encoding="utf-8")

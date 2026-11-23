@@ -10,6 +10,17 @@
 - scripts/build_site.py 验证完整静态资源并输出 _site/；tests/ 验证重要工程契约。
 - 不引入前端框架、npm 构建工具或额外 Python 依赖。
 
+图片按用途归类，文件名使用小写英文与短横线，引用大小写与实际文件一致：
+
+| 目录 | 用途 |
+| --- | --- |
+| `assets/images/brand/` | 社区品牌标识 |
+| `assets/images/backgrounds/` | 首页、内页及行动区背景 |
+| `assets/images/speakers/` | 讲者照片 |
+| `assets/images/team/` | 团队头像 |
+
+favicon、应用图标和 manifest 统一保留在 `assets/favicon/`。源码中的资源引用保持普通相对路径，发布构建统一生成缓存指纹；校验覆盖 HTML、CSS、JavaScript 图片与 manifest 引用。
+
 本地检查并生成与线上相同的静态网站：
 
     python3 -m unittest discover -s tests -p 'test_*.py' -v
@@ -88,5 +99,7 @@ python3 -m http.server 8080
 ```
 
 浏览器打开 **http://127.0.0.1:8080/**（必须是 `http`，不能是 `https`）。
+
+首次访问默认使用英文，之后保留用户的语言选择；`?lang=en` 或 `?lang=zh` 可覆盖已保存的偏好。
 
 预览源码无需先构建。站内导航保留共享导航和页脚，切换正文并支持浏览器前进、后退；带查询参数的页面、Talk 详情和锚点继续使用原生链接。移动菜单支持 Esc、点击外部关闭，并在页面恢复时复位。

@@ -34,6 +34,9 @@ const server = http.createServer((req, res) => {
         await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
+        page.on('response', response => {
+          if (response.url().startsWith(origin) && response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
+        });
         if (filename === 'team.html') await page.addInitScript(() => {
           const raf = window.requestAnimationFrame;
           window.teamFrames = 0;
@@ -48,7 +51,11 @@ const server = http.createServer((req, res) => {
         await page.locator('.site-header .nav-links').waitFor({state:'attached'});
         assert.equal(await page.locator('.site-header').count(), 1, filename);
         assert.equal(await page.locator('.site-footer').count(), 1, filename);
+        assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'New visitors start in English');
         assert.ok((await page.title()).length > 4, 'Missing document title: ' + filename);
+        const hero = page.locator('.hero, .page-hero').first();
+        if (await hero.count()) assert.match(await hero.evaluate(element => getComputedStyle(element, '::before').backgroundImage),
+          /\/images\/backgrounds\/two-campuses\.jpg/, 'Hero uses the shared campus background');
         assert.equal(await page.locator('#langToggle').count(), 1, filename);
         assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), 'Community');
         if (width === 1280) {
