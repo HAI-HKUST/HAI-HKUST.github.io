@@ -28,7 +28,7 @@ const server = http.createServer((req, res) => {
   let browser;
   try {
     browser = await playwright[process.env.HAI_BROWSER || 'chromium'].launch({headless:true});
-    for (const width of [390, 1280]) {
+    for (const width of [390, 768, 1280]) {
       for (const filename of pages) {
         const page = await browser.newPage({viewport:{width,height:844}});
         await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
@@ -58,6 +58,20 @@ const server = http.createServer((req, res) => {
           /\/images\/backgrounds\/two-campuses\.jpg/, 'Hero uses the shared campus background');
         assert.equal(await page.locator('#langToggle').count(), 1, filename);
         assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), 'Community');
+        const spacing = await page.evaluate(() => {
+          const space = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--section-space'));
+          const first = document.querySelector('main .kicker, main .eyebrow, main h1');
+          return {
+            space,
+            firstTop: first.getBoundingClientRect().top,
+            headerBottom: document.querySelector('.site-header').getBoundingClientRect().bottom,
+            sections: [...document.querySelectorAll('main > .section, main > .section-tight, main > .team-section')]
+              .map(section => parseFloat(getComputedStyle(section).paddingBottom)),
+          };
+        });
+        assert.ok(spacing.firstTop >= (width <= 1050 ? spacing.headerBottom : 0) + spacing.space - 1,
+          'Page introduction clears navigation with consistent spacing: ' + filename);
+        assert.ok(spacing.sections.every(space => space === spacing.space), 'Sections share the spacing scale: ' + filename);
         if (width === 1280) {
           for (const height of [600, 844]) {
             await page.setViewportSize({width, height});
@@ -76,7 +90,7 @@ const server = http.createServer((req, res) => {
         assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), '共建与联系');
         if (width === 1280) assert.equal(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth), true,
           'Chinese sidebar must fit its width');
-        if (width === 390) {
+        if (width <= 1050) {
           await page.locator('#menuToggle').click();
           assert.equal(await page.locator('#menuToggle').getAttribute('aria-expanded'), 'true', filename);
           await page.locator('#menuToggle').click();
@@ -139,7 +153,7 @@ const server = http.createServer((req, res) => {
         await page.close();
       }
     }
-    for (const width of [390, 1280]) {
+    for (const width of [390, 768, 1280]) {
       const page = await browser.newPage({viewport:{width,height:844}});
       const errors = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -148,7 +162,7 @@ const server = http.createServer((req, res) => {
       await page.locator('#navLinks').waitFor({state:'attached'});
       await page.evaluate(() => { window.originalHeader = document.querySelector('.site-header'); });
       const navigate = async filename => {
-        if (width === 390) await page.locator('#menuToggle').click();
+        if (width <= 1050) await page.locator('#menuToggle').click();
         await page.locator(`#navLinks a[href="${filename}"]`).click();
         await page.waitForFunction(filename => location.pathname.endsWith('/' + filename) && document.querySelector('main') === document.activeElement, filename);
         assert.equal(await page.evaluate(() => window.originalHeader === document.querySelector('.site-header')), true, 'Navigation preserves the shell');
@@ -161,7 +175,7 @@ const server = http.createServer((req, res) => {
           assert.equal(await page.locator('.talk-window iframe').count(), 0);
         }
       };
-      if (width === 390) {
+      if (width <= 1050) {
         assert.equal(await page.locator('#navLinks').evaluate(nav => nav.inert), true);
         await page.locator('#menuToggle').click();
         await page.keyboard.press('Escape');
@@ -220,7 +234,7 @@ const server = http.createServer((req, res) => {
     assert.equal(await blocked.locator('html').getAttribute('lang'), 'en');
     assert.deepEqual(blockedErrors, [], 'Unavailable localStorage must not break page initialization');
     await restricted.close();
-    console.log('Browser smoke passed: 8 routes × 2 widths, i18n, navigation, Talks, members and restricted storage');
+    console.log('Browser smoke passed: 8 routes × 3 widths, i18n, navigation, Talks, members and restricted storage');
   } finally {
     if (browser) await browser.close();
     server.close();

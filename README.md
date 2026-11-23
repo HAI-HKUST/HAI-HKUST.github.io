@@ -21,6 +21,8 @@
 
 favicon、应用图标和 manifest 统一保留在 `assets/favicon/`。源码中的资源引用保持普通相对路径，发布构建统一生成缓存指纹；校验覆盖 HTML、CSS、JavaScript 图片与 manifest 引用。
 
+布局间距由 `site.css` 的共享变量统一维护：区块留白按桌面、平板、手机使用 56、40、32px，标题与内容间距使用 24、24、20px，卡片网格使用 16px。移动端首屏内容另计固定导航高度，避免遮挡；成员行高和嵌入播放器保留各自的尺寸契约。
+
 本地检查并生成与线上相同的静态网站：
 
     python3 -m unittest discover -s tests -p 'test_*.py' -v
