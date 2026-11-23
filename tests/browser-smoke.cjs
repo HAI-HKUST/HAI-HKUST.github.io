@@ -34,6 +34,14 @@ const server = http.createServer((req, res) => {
         await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
+        if (filename === 'team.html') await page.addInitScript(() => {
+          const raf = window.requestAnimationFrame;
+          window.teamFrames = 0;
+          window.requestAnimationFrame = callback => raf(time => {
+            window.teamFrames++;
+            callback(time);
+          });
+        });
         const route = filename === 'talk.html' ? 'talk.html?id=uniwam' : filename;
         const response = await page.goto(origin + '/' + route, {waitUntil:'load'});
         assert.equal(response.status(), 200, route);
@@ -69,21 +77,35 @@ const server = http.createServer((req, res) => {
           assert.match(await page.locator('[data-talk-title]').textContent(), /UniWAM/);
         }
         if (filename === 'team.html') {
-          assert.equal(await page.locator('.team-lane').count(), 3);
-          assert.equal(await page.locator('.member-card').count(), 65);
-          assert.equal(await page.locator('.member-placeholder').count(), 60);
-          assert.equal(await page.locator('.milestone-member').count(), 5);
-          const lane = page.locator('.team-lane').first();
-          await lane.hover();
-          await page.waitForFunction(() => [...document.querySelectorAll('.team-lane:first-child .member-card')]
-            .some(card => Number(getComputedStyle(card).opacity) > .5));
-          const visible = await lane.locator('.member-card').evaluateAll(cards =>
-            cards.findIndex(card => Number(getComputedStyle(card).opacity) > .5));
-          assert.ok(visible >= 0, 'A member must be visible in the first row');
-          await lane.locator('.member-expand').nth(visible).click();
-          assert.equal(await page.locator('.member-dialog').evaluate(dialog => dialog.open), true);
-          await page.keyboard.press('Escape');
-          await page.waitForFunction(() => !document.querySelector('.member-dialog').open);
+          assert.equal(await page.locator('.member-card').count(), 5);
+          assert.equal(await page.locator('.member-placeholder, .member-expand, .member-dialog').count(), 0);
+          assert.equal(await page.locator('.member-grid').evaluate(grid => grid.scrollWidth <= grid.clientWidth), true);
+          assert.equal(await page.locator('.member-portrait').first().evaluate(avatar => avatar.getBoundingClientRect().width), 36);
+          assert.equal(await page.locator('[data-i18n="teamRedBirdMphil"]').count(), 4);
+          assert.equal(await page.locator('[data-i18n="teamPhd"]').count(), 1);
+          assert.equal(await page.locator('.member-grid a[href]').count(), 2);
+          assert.equal(await page.locator('.member-grid div.member-card').count(), 3);
+          for (const language of ['en', 'zh-CN']) {
+            if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#langToggle').click();
+            assert.equal(await page.locator('.member-copy h3, .member-degree').evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth)), true,
+              'Member names and identities fit without wrapping or clipping');
+            assert.equal(await page.locator('.member-degree').evaluateAll(items => items.every(item => item.getBoundingClientRect().height === 16)), true);
+            assert.equal(await page.locator('.member-card').evaluateAll(items => new Set(items.map(item => item.getBoundingClientRect().height)).size), 1,
+              'Member rows have equal heights');
+          }
+          const frames = await page.evaluate(() => window.teamFrames);
+          await page.waitForTimeout(150);
+          assert.equal(await page.evaluate(() => window.teamFrames), frames, 'Static members do not schedule animation frames');
+          const homepageLink = page.locator('.member-grid a').first();
+          const url = await homepageLink.evaluate(link => link.href);
+          await page.context().route(url, route => route.fulfill({contentType:'text/html', body:'<title>Member homepage</title>'}));
+          await homepageLink.focus();
+          const [homepage] = await Promise.all([page.waitForEvent('popup'), page.keyboard.press('Enter')]);
+          await homepage.waitForLoadState();
+          assert.equal(homepage.url(), url, 'Member link opens their personal homepage');
+          await homepage.close();
+          await page.locator('div.member-card').first().click();
+          assert.equal(await page.locator('dialog').count(), 0, 'Members without a homepage are plain content');
         }
         if (filename === 'talks.html') {
           assert.ok(await page.locator('[data-talks-list="past"] article').count() >= 2);
@@ -140,8 +162,8 @@ const server = http.createServer((req, res) => {
       assert.equal(await page.locator('.member-dialog').count(), 0, 'Member dialog is disposed on leave');
       assert.equal(await page.locator('.talk-window').count(), 0, 'Player is disposed on leave');
       await page.goBack();
-      await page.waitForSelector('.member-dialog', {state:'attached'});
-      assert.equal(await page.locator('.member-expand').count(), 65, 'History reinitializes members once');
+      await page.waitForSelector('.member-grid');
+      assert.equal(await page.locator('.member-card').count(), 5, 'History restores the static member list');
       assert.equal(await page.locator('#menuToggle').getAttribute('aria-expanded'), 'false');
       await page.goForward();
       await page.waitForSelector('#networkCanvas');

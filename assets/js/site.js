@@ -1,7 +1,6 @@
 import { translations } from './i18n.js';
 import { initTalks, refreshTalks } from './talks.js';
 import { hardenExternalLinks, isEmbedded } from './util.js';
-import { initTeam } from './team.js';
 
 let pageController;
 function listen(target, event, handler, options = {}) {
@@ -345,7 +344,6 @@ function initPage(lang = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en'
   initNetworkCanvas();
   hardenExternalLinks();
   initTalks(pageController.signal);
-  initTeam(pageController.signal);
 }
 
 // Complete static documents remain the fallback; only the shared shell persists.
