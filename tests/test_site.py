@@ -1,9 +1,13 @@
 """Regression contracts for the HAI-HKUST static site."""
 import importlib.util
+import base64
+from hashlib import sha256
+import json
 from pathlib import Path
 import re
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("hai_build", ROOT / "scripts/build_site.py")
@@ -12,6 +16,41 @@ spec.loader.exec_module(site)
 
 
 class SiteContracts(unittest.TestCase):
+    def test_metadata_and_discovery(self):
+        identity = site.site_identity(ROOT)
+        urls = []
+        for name in site.PAGES:
+            source = (ROOT / name).read_text(encoding='utf-8')
+            schema_text = re.search(r'<script type="application/ld\+json">(.*?)</script>', source)[1]
+            schema = json.loads(schema_text)
+            url = site.page_url(identity, name)
+            self.assertEqual(schema['url'], url)
+            self.assertEqual(schema['@id'], url)
+            self.assertEqual(schema['isPartOf']['url'], identity['origin'] + '/')
+            digest = base64.b64encode(sha256(schema_text.encode()).digest()).decode()
+            self.assertIn("'sha256-" + digest + "'", source)
+            self.assertNotIn("'unsafe-inline'", source)
+            self.assertNotIn("'unsafe-eval'", source)
+            if name != 'talk.html':
+                self.assertIn(f'<link rel="canonical" href="{url}">', source)
+                urls.append(url)
+        generated = site.discovery(ROOT, identity)
+        sitemap = ElementTree.fromstring(generated['sitemap.xml'])
+        actual = [node.text for node in sitemap.iter('{http://www.sitemaps.org/schemas/sitemap/0.9}loc')]
+        ids = re.findall(r"^\s+id:\s*'([^']+)'", (ROOT / 'assets/js/talks-data.js').read_text(encoding='utf-8'), re.M)
+        self.assertEqual(actual, urls + [identity['origin'] + '/talk.html?id=' + key for key in ids])
+        self.assertEqual(len(actual), len(set(actual)))
+        self.assertIn('Sitemap: ' + identity['origin'] + '/sitemap.xml', generated['robots.txt'])
+
+    def test_stale_metadata_is_rejected(self):
+        path = ROOT / 'team.html'
+        read_text = Path.read_text
+        with patch.object(Path, 'read_text', lambda file, *args, **kwargs:
+                          read_text(file, *args, **kwargs).replace('og:title', 'og:broken')
+                          if file == path else read_text(file, *args, **kwargs)):
+            with self.assertRaisesRegex(ValueError, 'Stale SEO'):
+                site.verify(ROOT)
+
     def test_pages_assets_translations(self):
         site.verify(ROOT)
 

@@ -1,6 +1,31 @@
 const DRIVE_ID_PATTERN = /^[a-zA-Z0-9_-]{10,}$/;
 const TALK_ID_PATTERN = /^[a-z0-9-]+$/;
 
+export function updatePageMetadata(title, description, url) {
+  document.title = title;
+  const values = {'description': description, 'og:title': title, 'og:description': description,
+    'twitter:title': title, 'twitter:description': description, 'og:url': url,
+    'og:locale': document.documentElement.lang.startsWith('zh') ? 'zh_CN' : 'en_US'};
+  for (const [key, value] of Object.entries(values)) {
+    const meta = document.querySelector(`meta[name="${key}"], meta[property="${key}"]`);
+    if (meta) meta.content = value;
+  }
+  let canonical = document.querySelector('link[rel="canonical"]');
+  if (!canonical) {
+    canonical = document.createElement('link');
+    canonical.rel = 'canonical';
+    document.head.append(canonical);
+  }
+  canonical.href = url;
+  const data = document.querySelector('script[type="application/ld+json"]');
+  if (data) {
+    const schema = JSON.parse(data.textContent);
+    Object.assign(schema, {'@id': url, url, name: title, description,
+      inLanguage: document.documentElement.lang});
+    data.textContent = JSON.stringify(schema);
+  }
+}
+
 export function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')

@@ -28,9 +28,33 @@ const server = http.createServer((req, res) => {
   let browser;
   try {
     browser = await playwright[process.env.HAI_BROWSER || 'chromium'].launch({headless:true});
+    const staticContext = await browser.newContext({javaScriptEnabled:false});
+    const staticPage = await staticContext.newPage();
+    for (const filename of pages.filter(name => name !== 'talk.html')) {
+      await staticPage.goto(origin + '/' + filename);
+      assert.ok((await staticPage.locator('main h1').textContent()).trim(), 'Static English heading: ' + filename);
+      assert.ok((await staticPage.locator('main').textContent()).trim().length > 100, 'Static readable content: ' + filename);
+    }
+    await staticContext.close();
+    for (const id of [...fs.readFileSync(path.join(root, 'assets/js/talks-data.js'), 'utf8').matchAll(/^\s+id:\s*'([^']+)'/gm)].map(match => match[1])) {
+      const page = await browser.newPage();
+      await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
+      for (const lang of ['en', 'zh']) {
+        await page.goto(origin + '/talk.html?id=' + id + '&lang=' + lang);
+        await page.waitForFunction(() => document.querySelector('link[rel="canonical"]'));
+        assert.ok((await page.locator('link[rel="canonical"]').getAttribute('href')).endsWith('/talk.html?id=' + id));
+        assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), await page.title());
+        assert.equal(await page.locator('meta[name="description"]').getAttribute('content'), await page.locator('[data-talk-abstract]').textContent());
+      }
+      await page.close();
+    }
     for (const width of [390, 768, 1280]) {
       for (const filename of pages) {
         const page = await browser.newPage({viewport:{width,height:844}});
+        await page.addInitScript(() => {
+          window.cspViolations = [];
+          document.addEventListener('securitypolicyviolation', event => window.cspViolations.push(event.violatedDirective));
+        });
         await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
@@ -58,6 +82,10 @@ const server = http.createServer((req, res) => {
           /\/images\/backgrounds\/two-campuses\.jpg/, 'Hero uses the shared campus background');
         assert.equal(await page.locator('#langToggle').count(), 1, filename);
         assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), 'Community');
+        assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), await page.title());
+        assert.equal(await page.locator('meta[name="description"]').getAttribute('content'),
+          await page.locator('meta[name="twitter:description"]').getAttribute('content'));
+        if (filename !== 'talk.html') assert.equal(await page.locator('link[rel="canonical"]').count(), 1);
         const spacing = await page.evaluate(() => {
           const space = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--section-space'));
           const first = document.querySelector('main .kicker, main .eyebrow, main h1');
@@ -150,6 +178,7 @@ const server = http.createServer((req, res) => {
             'Closing dialog removes the embedded third-party player');
         }
         assert.deepEqual(errors, [], filename + ' @ ' + width + 'px');
+        assert.deepEqual(await page.evaluate(() => window.cspViolations), [], 'CSP remains enforced: ' + filename);
         await page.close();
       }
     }
@@ -166,6 +195,9 @@ const server = http.createServer((req, res) => {
         await page.locator(`#navLinks a[href="${filename}"]`).click();
         await page.waitForFunction(filename => location.pathname.endsWith('/' + filename) && document.querySelector('main') === document.activeElement, filename);
         assert.equal(await page.evaluate(() => window.originalHeader === document.querySelector('.site-header')), true, 'Navigation preserves the shell');
+        assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), await page.title());
+        assert.ok((await page.locator('link[rel="canonical"]').getAttribute('href')).endsWith('/' + (filename === 'index.html' ? '' : filename)),
+          'Navigation updates the canonical route');
         assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
         assert.equal(await page.locator('#navLinks [aria-current="page"]').getAttribute('href'), filename);
         if (filename === 'talks.html') {

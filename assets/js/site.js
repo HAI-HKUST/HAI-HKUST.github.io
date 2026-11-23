@@ -375,9 +375,9 @@ function initNavigation() {
       activePath = url.pathname + url.search;
       document.body.className = next.body.className;
       document.title = next.title;
-      document.querySelector('meta[name="description"]')?.remove();
-      const description = next.querySelector('meta[name="description"]');
-      if (description) document.head.append(description);
+      const metadata = 'meta[name="description"], meta[property^="og:"], meta[name^="twitter:"], link[rel="canonical"], script[type="application/ld+json"]';
+      document.head.querySelectorAll(metadata).forEach(node => node.remove());
+      document.head.append(...next.head.querySelectorAll(metadata));
       document.querySelectorAll('#navLinks a').forEach(link => {
         const active = route(new URL(link.href)) === route(url);
         link.classList.toggle('active', active);

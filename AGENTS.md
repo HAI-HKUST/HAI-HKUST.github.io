@@ -13,6 +13,7 @@ HAI-HKUST is a bilingual, dependency-free static community site published throug
 - assets/js/talks-data.js is the single Talks content source. Preserve ID, status, date, speakers, video links and talk.html?id=... URLs.
 - assets/js/talks.js renders talks, replay and embedded details; util.js owns shared encoding/URL helpers.
 - scripts/build_site.py validates source and generates only the public _site/ output.
+- Homepage canonical and sharing-image metadata own site identity; each page owns its title and description. After editing these or i18n copy, run `python3 scripts/build_site.py --sync` to refresh source SEO and static English text. The normal build never rewrites source.
 - tests/ protects essential page, content and resource contracts.
 
 ## Compatibility and security

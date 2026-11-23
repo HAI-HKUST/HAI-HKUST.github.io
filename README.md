@@ -29,6 +29,17 @@ favicon、应用图标和 manifest 统一保留在 `assets/favicon/`。源码中
     python3 scripts/build_site.py --build
 
 直接启动静态服务器可查看源码；_site/ 为可部署产物。资源统一使用发布时生成的内容指纹版本。
+
+## SEO 与元信息
+
+首页 canonical 定义公开站点域名，首页 Open Graph 图片定义共享分享图、尺寸与替代说明；每页的 title 和 description 定义该页语义。构建脚本据此统一维护 canonical、Open Graph、Twitter Card 和 WebPage / WebSite JSON-LD，不复制个人站的身份、账号或个人资料。JSON-LD 使用精确 CSP 哈希，不开放内联脚本权限。
+
+英文静态正文由现有 `i18n.js` 字典同步，不另建内容源。修改字典或页面标题、描述后运行 `python3 scripts/build_site.py --sync` 并提交同步结果；CI 检查过期文案和元信息。普通预览仍不需要构建。
+
+发布构建从真实页面与 Talks ID 生成 `sitemap.xml`，并在源码 `robots.txt` 规则后生成站点地图声明。站内切页同步完整元信息。`talk.html?id=...` 保留原地址，由运行时按实际 ID 设置 canonical、标题和摘要；它的详情和分享抓取仍需要支持 JavaScript 的客户端。无 ID 的 Talk 模板不列入站点地图。
+
+中英文继续共用 URL，保留默认英文、已保存偏好及查询参数覆盖；没有独立静态语言页面，因此不声明独立语言版本的 hreflang。新增独立语言 URL 时再统一扩展 canonical 与站点地图。
+
 ## 推荐部署：GitHub Actions
 
 1. 将本目录中的网站文件推送到仓库根目录（默认分支 `main`）。
@@ -36,7 +47,7 @@ favicon、应用图标和 manifest 统一保留在 `assets/favicon/`。源码中
 3. 在 `Build and deployment → Source` 中选择 `GitHub Actions`。
 4. 打开 `Actions`，等待 `Deploy static content to Pages` 完成。
 
-GitHub Actions 仅上传 _site/ 中的公开 HTML、assets 和 .nojekyll，不会发布开发脚本、测试、工作流或仓库元数据。
+GitHub Actions 仅上传 _site/ 中的公开 HTML、assets、robots.txt、sitemap.xml 和 .nojekyll，不会发布开发脚本、测试、工作流或仓库元数据。
 
 ## 更新 Talk 内容
 

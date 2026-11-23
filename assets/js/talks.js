@@ -1,5 +1,6 @@
 import { translations } from './i18n.js';
 import { talksByStatus, getTalkById } from './talks-data.js';
+import { updatePageMetadata } from './util.js';
 import {
   drivePreviewUrl,
   driveViewUrl,
@@ -230,7 +231,9 @@ function bindList(container) {
 function fillTalkPage(talk) {
   const langPack = talk[currentLang()] || talk.en;
   const title = copy(talk, 'title');
-  document.title = `${title} | HKUST Frontier AI Community`;
+  const origin = new URL(document.querySelector('meta[property="og:url"]').content).origin;
+  updatePageMetadata(`${title} | HKUST Frontier AI Community`, copy(talk, 'abstract'),
+    `${origin}/talk.html?id=${encodeURIComponent(talk.id)}`);
   setText(document.querySelector('[data-talk-kicker]'), copy(talk, 'type'));
   setText(document.querySelector('[data-talk-title]'), title);
   setText(document.querySelector('[data-talk-abstract]'), copy(talk, 'abstract'));
