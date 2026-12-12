@@ -33,6 +33,7 @@
   <link rel="icon" href="assets/favicon/favicon-96x96.png" type="image/png" sizes="96x96">
   <link rel="apple-touch-icon" href="assets/favicon/apple-touch-icon.png">
   <link rel="manifest" href="assets/favicon/site.webmanifest">
+  <script src="assets/js/theme-init.js"></script>
   <link rel="stylesheet" href="assets/css/site.css">
 </head>
 <body data-page="handbook">
@@ -45,8 +46,9 @@
       <h1 data-i18n="handbookTitle">Turn experience into a public resource that others can search, compare, and reuse.</h1>
       <p class="page-lead" data-i18n="handbookLead">The handbook records more than destinations. It explains the preparation, project development, and reflection behind each decision—and is now open for community contributions.</p>
       <div class="page-header-actions">
-        <a class="btn btn-navy" href="https://github.com/HAI-HKUST" target="_blank" rel="noopener noreferrer"><span data-i18n="contributeNow">Contribute a Story</span><span class="link-chevron" aria-hidden="true"></span></a>
-        <a class="btn btn-outline" href="links.html"><span data-i18n="handbookResourcesLink">Browse Curated Tools</span><span class="link-chevron" aria-hidden="true"></span></a>
+        <a class="btn btn-navy" href="https://hkust-feiyue.github.io/" data-feiyue-link target="_blank" rel="noopener noreferrer"><span data-i18n="openFeiyueHandbook">Open Feiyue Handbook</span><span class="link-chevron" aria-hidden="true"></span></a>
+        <a class="btn btn-outline" href="https://hkust-feiyue.github.io/submit.html" data-feiyue-link target="_blank" rel="noopener noreferrer"><span data-i18n="contributeNow">Contribute a Story</span><span class="link-chevron" aria-hidden="true"></span></a>
+        <a class="text-link" href="links.html"><span data-i18n="handbookResourcesLink">Browse Curated Tools</span><span class="link-chevron" aria-hidden="true"></span></a>
       </div>
     </div>
   </section>
@@ -56,6 +58,7 @@
       <div class="section-heading reveal">
         <div class="kicker" data-i18n="handbookKicker">HANDBOOK STRUCTURE</div>
         <div>
+          <span class="handbook-live-badge" data-i18n="feiyueLiveBadge">Flagship Project · hkust-feiyue.github.io</span>
           <h2 data-i18n="handbookStructTitle">Application journeys and project journeys, side by side.</h2>
           <p data-i18n="handbookStructDesc">Application guides reveal long-term preparation; project stories show how research ability is developed through real work.</p>
         </div>
@@ -105,11 +108,11 @@
       </div>
       <div class="resource-table reveal">
         <div class="resource-row header"><span data-i18n="catHeaderType">Section</span><span data-i18n="catHeaderFocus">Core Question</span><span data-i18n="catHeaderContent">Suggested Content</span><span data-i18n="catHeaderStatus">Status</span></div>
-        <div class="resource-row"><strong data-i18n="cat1Type">Research Degrees</strong><span data-i18n="cat1Focus">How do I build research fit?</span><p data-i18n="cat1Content">Direction choice, outreach, research experience, references, interviews, and offer decisions.</p><span class="status gold" data-i18n="statusOpen">Open for stories</span></div>
-        <div class="resource-row"><strong data-i18n="cat2Type">Master’s &amp; Exchange</strong><span data-i18n="cat2Focus">How do I compare programs and prepare?</span><p data-i18n="cat2Content">Program comparison, coursework, statements, language tests, budget, and experience.</p><span class="status" data-i18n="statusPlanning">Collecting</span></div>
-        <div class="resource-row"><strong data-i18n="cat3Type">Starting Research</strong><span data-i18n="cat3Focus">How do I obtain my first research experience?</span><p data-i18n="cat3Content">Finding mentors, reading, reproduction, group communication, RA and summer research.</p><span class="status gold" data-i18n="statusOpen">Open for stories</span></div>
-        <div class="resource-row"><strong data-i18n="cat4Type">Project Retrospective</strong><span data-i18n="cat4Focus">How does a project actually move forward?</span><p data-i18n="cat4Content">Problem framing, division of work, experiments, engineering, presentation, and open source.</p><span class="status gold" data-i18n="statusOpen">Open for stories</span></div>
-        <div class="resource-row"><strong data-i18n="cat5Type">Internships &amp; Careers</strong><span data-i18n="cat5Focus">How do research skills connect to roles?</span><p data-i18n="cat5Content">Role selection, resumes, interviews, internship projects, and career paths.</p><span class="status" data-i18n="statusPlanning">Collecting</span></div>
+        <div class="resource-row"><strong data-i18n="cat1Type">Research Degrees</strong><span data-i18n="cat1Focus">How do I build research fit?</span><p data-i18n="cat1Content">Direction choice, outreach, research experience, references, interviews, and offer decisions.</p><a class="resource-row-action" href="https://hkust-feiyue.github.io/?category=further-studies" data-feiyue-link target="_blank" rel="noopener noreferrer"><span data-i18n="browseCategory">Browse section</span><span class="link-chevron" aria-hidden="true"></span></a></div>
+        <div class="resource-row"><strong data-i18n="cat2Type">Master’s &amp; Exchange</strong><span data-i18n="cat2Focus">How do I compare programs and prepare?</span><p data-i18n="cat2Content">Program comparison, coursework, statements, language tests, budget, and experience.</p><a class="resource-row-action" href="https://hkust-feiyue.github.io/?category=exchange" data-feiyue-link target="_blank" rel="noopener noreferrer"><span data-i18n="browseCategory">Browse section</span><span class="link-chevron" aria-hidden="true"></span></a></div>
+        <div class="resource-row"><strong data-i18n="cat3Type">Starting Research</strong><span data-i18n="cat3Focus">How do I obtain my first research experience?</span><p data-i18n="cat3Content">Finding mentors, reading, reproduction, group communication, RA and summer research.</p><a class="resource-row-action" href="https://hkust-feiyue.github.io/?category=research" data-feiyue-link target="_blank" rel="noopener noreferrer"><span data-i18n="browseCategory">Browse section</span><span class="link-chevron" aria-hidden="true"></span></a></div>
+        <div class="resource-row"><strong data-i18n="cat4Type">Project Retrospective</strong><span data-i18n="cat4Focus">How does a project actually move forward?</span><p data-i18n="cat4Content">Problem framing, division of work, experiments, engineering, presentation, and open source.</p><a class="resource-row-action" href="https://hkust-feiyue.github.io/?category=entrepreneurship" data-feiyue-link target="_blank" rel="noopener noreferrer"><span data-i18n="browseCategory">Browse section</span><span class="link-chevron" aria-hidden="true"></span></a></div>
+        <div class="resource-row"><strong data-i18n="cat5Type">Internships &amp; Careers</strong><span data-i18n="cat5Focus">How do research skills connect to roles?</span><p data-i18n="cat5Content">Role selection, resumes, interviews, internship projects, and career paths.</p><a class="resource-row-action" href="https://hkust-feiyue.github.io/?category=career" data-feiyue-link target="_blank" rel="noopener noreferrer"><span data-i18n="browseCategory">Browse section</span><span class="link-chevron" aria-hidden="true"></span></a></div>
       </div>
     </div>
   </section>

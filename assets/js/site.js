@@ -29,6 +29,7 @@ function injectLayout() {
   const header = document.querySelector('[data-site-header]');
   const footer = document.querySelector('[data-site-footer]');
   const githubIcon = '<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>';
+  const themeIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g data-theme-icon="system"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></g><g data-theme-icon="light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g><g data-theme-icon="dark"><path d="M20.5 14A8.5 8.5 0 0 1 10 3.5 8.5 8.5 0 1 0 20.5 14Z"/></g></svg>';
   if (header) header.innerHTML = `
     <header class="site-header">
       <div class="nav-wrap">
@@ -48,6 +49,7 @@ function injectLayout() {
         </nav>
         <div class="nav-actions">
           <a class="nav-github" href="https://github.com/HAI-HKUST" target="_blank" rel="noopener noreferrer" aria-label="HAI-HKUST GitHub">${githubIcon}</a>
+          <button class="theme-toggle" id="themeToggle" type="button" data-mode="system" aria-label="System theme">${themeIcon}</button>
           <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language"><span lang="en">EN</span><span aria-hidden="true">/</span><span lang="zh-Hant">繁</span><span aria-hidden="true">/</span><span lang="zh-CN">简</span></button>
           <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navLinks"><span></span></button>
         </div>
@@ -153,8 +155,65 @@ function setLanguage(requested) {
     toggle.setAttribute('aria-label', label);
   }
   rememberLanguage(lang);
+  syncFeiyueLinks(lang);
   refreshTalks();
   dispatchEvent(new Event('hai:language'));
+}
+
+function syncFeiyueLinks(lang) {
+  const feiyueLang = lang === 'zh' ? 'zh-CN' : lang === 'zh-Hant' ? 'zh' : 'en';
+  document.querySelectorAll('a[data-feiyue-link]').forEach((link) => {
+    try {
+      const url = new URL(link.href);
+      url.searchParams.set('lang', feiyueLang);
+      link.href = url.toString();
+    } catch {}
+  });
+}
+
+const themeStorageKey = 'hai-hkust-theme';
+const THEME_MODES = ['system', 'light', 'dark'];
+
+function initTheme() {
+  const button = document.getElementById('themeToggle');
+  if (!button) return;
+  const root = document.documentElement;
+  const sync = () => {
+    const mode = root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : 'system';
+    const next = THEME_MODES[(THEME_MODES.indexOf(mode) + 1) % THEME_MODES.length];
+    const lang = normalizeLang(root.lang) || 'en';
+    const dict = translations[lang] || translations.en;
+    const names = {
+      system: dict.themeSystem || 'System theme',
+      light: dict.themeLight || 'Light mode',
+      dark: dict.themeDark || 'Dark mode'
+    };
+    button.dataset.mode = mode;
+    const label = lang === 'zh'
+      ? `当前${names[mode]}，切换到${names[next]}`
+      : lang === 'zh-Hant'
+        ? `目前${names[mode]}，切換至${names[next]}`
+        : `Current: ${names[mode]}. Switch to ${names[next]}`;
+    button.setAttribute('aria-label', label);
+    button.title = label;
+  };
+  button.addEventListener('click', () => {
+    const mode = root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : 'system';
+    const next = THEME_MODES[(THEME_MODES.indexOf(mode) + 1) % THEME_MODES.length];
+    if (next === 'system') delete root.dataset.theme;
+    else root.dataset.theme = next;
+    try { localStorage.setItem(themeStorageKey, next); } catch {}
+    sync();
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== themeStorageKey) return;
+    if (event.newValue === 'light' || event.newValue === 'dark') root.dataset.theme = event.newValue;
+    else delete root.dataset.theme;
+    sync();
+  });
+  window.addEventListener('pageshow', sync);
+  window.addEventListener('hai:language', sync);
+  sync();
 }
 
 function initReveal() {
@@ -532,6 +591,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   initPage(lang);
+  initTheme();
   initMenu();
   initNavigation();
 });

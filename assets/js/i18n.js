@@ -318,7 +318,13 @@ export const translations = {
     "talkVideoTitle": "分享录像",
     "openTencent": "在腾讯会议中打开录播",
     "recordingPending": "录播正在整理中，敬请期待。",
-    "openDrive": "在 Google Drive 打开录像"
+    "openDrive": "在 Google Drive 打开录像",
+    "openFeiyueHandbook": "进入飞跃手册网站",
+    "browseCategory": "浏览该板块",
+    "feiyueLiveBadge": "旗舰共建项目 · hkust-feiyue.github.io",
+    "themeSystem": "跟随系统",
+    "themeLight": "浅色模式",
+    "themeDark": "深色模式"
   },
   "zh-Hant": {
     "navEvents": "近期活動",
@@ -639,7 +645,13 @@ export const translations = {
     "talkVideoTitle": "分享錄像",
     "openTencent": "在騰訊會議中打開錄播",
     "recordingPending": "錄播正在整理中，敬請期待。",
-    "openDrive": "在 Google Drive 打開錄像"
+    "openDrive": "在 Google Drive 打開錄像",
+    "openFeiyueHandbook": "進入飛躍手冊網站",
+    "browseCategory": "瀏覽該板塊",
+    "feiyueLiveBadge": "旗艦共建項目 · hkust-feiyue.github.io",
+    "themeSystem": "跟隨系統",
+    "themeLight": "淺色模式",
+    "themeDark": "深色模式"
   },
   "en": {
     "navEvents": "Upcoming Events",
@@ -960,6 +972,12 @@ export const translations = {
     "talkVideoTitle": "Talk recording",
     "openTencent": "Open recording on Tencent Meeting",
     "recordingPending": "The recording is being prepared. Please check back soon.",
-    "openDrive": "Open recording on Google Drive"
+    "openDrive": "Open recording on Google Drive",
+    "openFeiyueHandbook": "Open Feiyue Handbook",
+    "browseCategory": "Browse section",
+    "feiyueLiveBadge": "Flagship Project · hkust-feiyue.github.io",
+    "themeSystem": "System theme",
+    "themeLight": "Light mode",
+    "themeDark": "Dark mode"
   }
 };
