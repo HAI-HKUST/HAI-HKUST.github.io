@@ -130,10 +130,28 @@ const server = http.createServer((req, res) => {
           await page.locator('#menuToggle').click();
           assert.equal(await page.locator('#menuToggle').getAttribute('aria-expanded'), 'false', filename);
         }
+        if (filename === 'index.html') {
+          assert.equal(await page.locator('#benefits .benefit-card').count(), 5);
+          assert.equal(await page.locator('#outcomes .project-card').count(), 4);
+          assert.equal(await page.locator('#ecosystem .program-card').count(), 4);
+          assert.match(await page.locator('#outcomes a[data-feiyue-link]').first().getAttribute('href'), /\?lang=zh-CN$/);
+        }
+        if (filename === 'collaboration.html') {
+          assert.equal(await page.locator('#featured-projects .project-card').count(), 3);
+          assert.equal(await page.locator('#showcase-mechanism .feature-card').count(), 2);
+          assert.equal(await page.locator('#project-board .project-card').count(), 3);
+          assert.match(await page.locator('#featured-projects a[data-feiyue-link]').first().getAttribute('href'), /\?lang=zh-CN$/);
+        }
+        if (filename === 'events.html') {
+          assert.equal(await page.locator('#event-formats .feature-card').count(), 4);
+          assert.equal(await page.locator('#upcoming .upcoming-archive-bar').count(), 1);
+        }
         if (filename === 'talk.html') {
           assert.match(await page.locator('[data-talk-title]').textContent(), /UniWAM/);
         }
         if (filename === 'team.html') {
+          assert.equal(await page.locator('.team-recruit .benefit-card').count(), 5);
+          assert.equal(await page.locator('.recruit-perks .recruit-perk').count(), 4);
           assert.equal(await page.locator('.member-card').count(), 7);
           assert.equal(await page.locator('#team-rail .member-card').count(), 6);
           assert.equal(await page.locator('#team-rail .member-copy h3').nth(1).textContent(), '\u5085\u8c22\u61ff (Shine)', 'Shine follows hanqing');

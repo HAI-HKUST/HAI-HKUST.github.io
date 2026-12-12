@@ -263,6 +263,7 @@ main:focus {
 
 .section[id],
 .section-tight[id],
+.project-card[id],
 .resource-group {
   scroll-margin-top: calc(var(--page-top-offset) + 24px);
 }
@@ -1423,59 +1424,8 @@ a.link-card:focus-visible .link-cta::after {
 }
 
 /* ==========================================================================
-   Homepage Sections: Mission, Stats, Benefits, System, Audience, FAQ, CTA
+   Homepage Sections: Benefits, Outcomes, Ecosystem, FAQ, CTA
    ========================================================================== */
-
-/* Mission Pillars */
-.pillars {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--content-gap);
-}
-
-.pillar-card {
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--card-bg);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease);
-}
-
-.pillar-card:hover {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.pillar-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-}
-
-.pillar-icon {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-sm);
-  color: var(--blue-700);
-  background: var(--blue-100);
-}
-
-.pillar-icon.gold-icon {
-  color: var(--gold-700);
-  background: var(--gold-100);
-}
-
-.pillar-icon svg {
-  width: 21px;
-  height: 21px;
-}
 
 .pillar-number {
   color: var(--gold-700);
@@ -1485,83 +1435,28 @@ a.link-card:focus-visible .link-cta::after {
   font-variant-numeric: tabular-nums;
 }
 
-.pillar-card h3 {
-  margin: 0 0 10px;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: -0.015em;
-}
-
-.pillar-card p {
-  margin: 0 0 18px;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.75;
-  flex: 1;
-}
-
-/* Stat Panel */
-.stat-section {
-  padding-top: 0;
-}
-
-.stat-panel {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.25fr);
-  gap: 36px;
-  padding: 36px;
-  border-radius: var(--radius-lg);
-  color: var(--white);
-  background: linear-gradient(130deg, var(--navy-950) 0%, var(--navy-850) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: var(--shadow-md);
-}
-
-.stat-intro h2 {
-  margin: 10px 0 12px;
-  font-size: clamp(22px, 2.3vw, 30px);
-  font-weight: 750;
-  line-height: 1.22;
-  letter-spacing: -0.025em;
-}
-
-.stat-intro p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.72);
-  font-size: 14px;
-  line-height: 1.75;
-}
-
-.stat-grid {
+/* Real Outcomes Grid */
+.outcome-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--content-gap);
 }
 
-.stat-item {
-  padding: 16px 20px;
-  border-left: 1px solid rgba(255, 255, 255, 0.12);
-  display: grid;
-  gap: 6px;
-  align-content: center;
+.project-domain {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  word-break: break-all;
 }
 
-.stat-item:nth-child(n + 3) {
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.stat-item strong {
-  font-size: 36px;
-  font-weight: 780;
-  line-height: 1;
-  color: var(--gold-300);
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-}
-
-.stat-item span {
-  font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 /* Benefits Bento Grid */
@@ -1687,6 +1582,28 @@ a.link-card:focus-visible .link-cta::after {
   background: rgba(255, 255, 255, 0.065);
 }
 
+.eco-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.eco-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 208, 126, 0.34);
+  background: rgba(223, 178, 66, 0.12);
+  color: var(--gold-300);
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
 .program-meta {
   color: var(--gold-300);
   font-size: 11px;
@@ -1706,53 +1623,6 @@ a.link-card:focus-visible .link-cta::after {
 .program-card p {
   margin: 0;
   color: rgba(255, 255, 255, 0.7);
-  font-size: 14px;
-  line-height: 1.75;
-  flex: 1;
-}
-
-/* Audience Grid */
-.audience-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--content-gap);
-}
-
-.audience-card {
-  display: flex;
-  flex-direction: column;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  background: var(--card-bg);
-  box-shadow: var(--shadow-sm);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s var(--ease);
-}
-
-.audience-card:hover {
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-2px);
-}
-
-.audience-card > span {
-  color: var(--gold-700);
-  font-size: 12px;
-  font-weight: 750;
-  letter-spacing: 0.1em;
-  font-variant-numeric: tabular-nums;
-}
-
-.audience-card h3 {
-  margin: 12px 0 10px;
-  font-size: 19px;
-  font-weight: 700;
-  line-height: 1.35;
-}
-
-.audience-card p {
-  margin: 0 0 18px;
-  color: var(--muted);
   font-size: 14px;
   line-height: 1.75;
   flex: 1;
@@ -1893,12 +1763,26 @@ a.link-card:focus-visible .link-cta::after {
 }
 
 .feature-card {
+  display: flex;
+  flex-direction: column;
   padding: 24px;
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--card-bg);
   box-shadow: var(--shadow-sm);
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.feature-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.feature-card .card-actions {
+  margin-top: auto;
 }
 
 .feature-card:hover {
@@ -1929,9 +1813,13 @@ a.link-card:focus-visible .link-cta::after {
 }
 
 .feature-card ul {
-  margin: 14px 0 0;
+  margin: 14px 0 16px;
   padding: 0;
   list-style: none;
+}
+
+.feature-card ul:last-child {
+  margin-bottom: 0;
 }
 
 .feature-card li {
@@ -2238,6 +2126,10 @@ a.link-card:focus-visible .link-cta::after {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.project-skills + .card-actions {
+  margin-top: 18px;
 }
 
 .project-skills span {
@@ -2594,6 +2486,11 @@ a.link-card:focus-visible .link-cta::after {
 
 .talk-cooperation-link {
   margin-top: 28px;
+}
+
+.upcoming-archive-bar {
+  margin-top: 20px;
+  margin-bottom: 0;
 }
 
 .empty-note {
@@ -3025,14 +2922,15 @@ body.talk-embed .talk-bio-panel {
   letter-spacing: -0.02em;
 }
 
-.team-recruit p {
+.team-recruit-lead,
+.team-subhead p {
   margin: 0;
   color: var(--muted);
   font-size: 14.5px;
   line-height: 1.8;
 }
 
-.team-recruit a {
+.team-recruit-lead a {
   color: var(--blue-700);
   font-weight: 600;
   text-decoration: underline;
@@ -3041,6 +2939,35 @@ body.talk-embed .talk-bio-panel {
 
 .team-recruit-lead {
   max-width: 68ch;
+}
+
+.team-recruit .benefit-grid {
+  margin-top: 24px;
+}
+
+.team-subhead {
+  margin-top: 36px;
+}
+
+.team-subhead h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.team-subhead p {
+  margin: 6px 0 0;
+  max-width: 66ch;
+}
+
+.team-recruit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 18px;
+  margin-top: 24px;
 }
 
 .recruit-perks {
@@ -3086,10 +3013,6 @@ body.talk-embed .talk-bio-panel {
   color: var(--muted);
   font-size: 13.5px;
   line-height: 1.75;
-}
-
-.team-recruit-actions {
-  margin-top: 24px;
 }
 
 .team-recruit-actions a {
@@ -3371,16 +3294,12 @@ html.js-reveal .stagger-group > .reveal:nth-child(6) { transition-delay: 250ms; 
   .orbit-stage {
     display: none;
   }
-  .pillars,
   .principles,
-  .audience-grid,
   .project-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .pillars > :last-child,
   .principles > :last-child,
-  .audience-grid > :last-child,
   .project-grid > :last-child {
     grid-column: 1 / -1;
   }
@@ -3399,7 +3318,6 @@ html.js-reveal .stagger-group > .reveal:nth-child(6) { transition-delay: 250ms; 
     grid-column: 1 / -1;
   }
 
-  .stat-panel,
   .cta-band-inner,
   .footer-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -3441,10 +3359,9 @@ html.js-reveal .stagger-group > .reveal:nth-child(6) { transition-delay: 250ms; 
     width: min(100% - 28px, var(--max));
   }
 
-  .pillars,
   .principles,
-  .audience-grid,
   .project-grid,
+  .outcome-grid,
   .benefit-grid,
   .program-grid,
   .feature-grid,
@@ -3454,9 +3371,7 @@ html.js-reveal .stagger-group > .reveal:nth-child(6) { transition-delay: 250ms; 
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .pillars > :last-child,
   .principles > :last-child,
-  .audience-grid > :last-child,
   .project-grid > :last-child,
   .benefit-card:nth-child(5) {
     grid-column: span 1;
@@ -3471,19 +3386,6 @@ html.js-reveal .stagger-group > .reveal:nth-child(6) { transition-delay: 250ms; 
 
   .btn {
     width: 100%;
-  }
-
-  .stat-panel {
-    padding: 24px;
-    gap: 24px;
-  }
-
-  .stat-item {
-    padding: 14px;
-  }
-
-  .stat-item strong {
-    font-size: 30px;
   }
 
   .resource-row.header {

@@ -93,6 +93,38 @@ class SiteContracts(unittest.TestCase):
         for js in (ROOT / "assets/js").glob("*.js"):
             self.assertNotRegex(js.read_text(encoding="utf-8"), r"\?v=[\w-]+")
 
+    def test_community_value_loop_contracts(self):
+        i18n_src = (ROOT / "assets/js/i18n.js").read_text(encoding="utf-8")
+        forbidden_i18n = re.compile(r"社团|社團|\bclub\b|新家坡|美国香港新加坡", re.I)
+        forbidden_html = re.compile(r"社团|社團|\bclub\b|新家坡|<form\b|join\.html", re.I)
+        self.assertNotRegex(i18n_src, forbidden_i18n)
+        for page in site.PAGES:
+            html = (ROOT / page).read_text(encoding="utf-8")
+            with self.subTest(page=page):
+                self.assertNotRegex(html, forbidden_html)
+
+        home = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r'class="benefit-card\b', home)), 5)
+        self.assertIn('id="outcomes"', home)
+        self.assertIn('https://hkust-feiyue.github.io/', home)
+        self.assertIn('https://hkust-elpa.vercel.app/', home)
+        self.assertIn('https://github.com/HAI-HKUST/HKUST-GZ-Resume', home)
+        self.assertIn('id="ecosystem"', home)
+        self.assertEqual(len(re.findall(r'class="eco-status"', home)), 4)
+
+        collab = (ROOT / "collaboration.html").read_text(encoding="utf-8")
+        for anchor in ('id="featured-projects"', 'id="showcase-mechanism"', 'id="project-board"', 'id="open-source"', 'id="talk-formats"'):
+            self.assertIn(anchor, collab)
+
+        events = (ROOT / "events.html").read_text(encoding="utf-8")
+        self.assertIn('data-talks-list="upcoming"', events)
+        self.assertIn('id="event-formats"', events)
+        self.assertEqual(len(re.findall(r'class="feature-card\b', events)), 4)
+
+        team = (ROOT / "team.html").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r'class="benefit-card"', team)), 5)
+        self.assertEqual(len(re.findall(r'class="recruit-perk"', team)), 4)
+
 
 if __name__ == "__main__":
     unittest.main()
