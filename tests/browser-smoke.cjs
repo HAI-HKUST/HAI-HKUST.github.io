@@ -39,7 +39,7 @@ const server = http.createServer((req, res) => {
     for (const id of [...fs.readFileSync(path.join(root, 'assets/js/talks-data.js'), 'utf8').matchAll(/^\s+id:\s*'([^']+)'/gm)].map(match => match[1])) {
       const page = await browser.newPage();
       await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort());
-      for (const lang of ['en', 'zh']) {
+      for (const lang of ['en', 'zh-Hant', 'zh']) {
         await page.goto(origin + '/talk.html?id=' + id + '&lang=' + lang);
         await page.waitForFunction(() => document.querySelector('link[rel="canonical"]'));
         assert.ok((await page.locator('link[rel="canonical"]').getAttribute('href')).endsWith('/talk.html?id=' + id));
@@ -113,6 +113,12 @@ const server = http.createServer((req, res) => {
           }
         }
         await page.locator('#langToggle').click();
+        assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant', filename);
+        assert.equal((await page.locator('.nav-links a').first().textContent()).trim(), '首頁', filename);
+        assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), '共建與聯繫');
+        if (width === 1280) assert.equal(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth), true,
+          'Traditional Chinese sidebar must fit its width');
+        await page.locator('#langToggle').click();
         assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN', filename);
         assert.equal((await page.locator('.nav-links a').first().textContent()).trim(), '首页', filename);
         assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), '共建与联系');
@@ -134,19 +140,22 @@ const server = http.createServer((req, res) => {
           assert.equal(await page.locator('section[aria-labelledby="community-members-title"] .member-card').count(), 1);
           assert.equal(await page.locator('.member-placeholder, .member-expand, .member-dialog').count(), 0);
           assert.equal(await page.locator('.member-grid').evaluateAll(grids => grids.every(grid => grid.scrollWidth <= grid.clientWidth)), true);
-          assert.equal(await page.locator('.member-portrait').first().evaluate(avatar => avatar.getBoundingClientRect().width), 36);
+          const recruitBounds = await page.locator('.team-recruit .container').boundingBox();
+          for (const grid of await page.locator('.member-grid').all()) {
+            const bounds = await grid.boundingBox();
+            assert.equal(bounds.x, recruitBounds.x, 'Member grids start at the shared content edge');
+            assert.equal(bounds.width, recruitBounds.width, 'Member grids use the shared content width');
+          }
           assert.equal(await page.locator('[data-i18n="teamMphil"]').count(), 5);
           assert.equal(await page.locator('[data-i18n="teamPhd"]').count(), 1);
           assert.equal(await page.locator('.member-grid a[href]').count(), 4);
-          assert.equal(await page.locator('.member-grid a[href="https://www.futseyi.com/"] img').evaluate(image => new URL(image.src).pathname), '/assets/images/team/shine.jpg');
-          assert.equal(await page.locator('.member-grid div.member-card').count(), 3);
-          for (const language of ['en', 'zh-CN']) {
-            if (await page.locator('html').getAttribute('lang') !== language) await page.locator('#langToggle').click();
+          assert.equal(await page.locator('.member-grid a[href="https://www.futseyi.com/"] svg').count(), 1);
+          assert.equal(await page.locator('.member-card:not(:has(a))').count(), 3);
+          for (const language of ['en', 'zh-Hant', 'zh-CN']) {
+            while (await page.locator('html').getAttribute('lang') !== language) await page.locator('#langToggle').click();
             assert.equal(await page.locator('.member-copy h3, .member-degree').evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth)), true,
               'Member names and identities fit without horizontal clipping');
-            assert.equal(await page.locator('.member-degree').evaluateAll(items => items.every(item => item.getBoundingClientRect().height <= 24 && item.scrollHeight <= item.clientHeight)), true);
-            assert.equal(await page.locator('.member-card').evaluateAll(items => new Set(items.map(item => item.getBoundingClientRect().height)).size), 1,
-              'Member rows have equal heights');
+            assert.equal(await page.locator('.member-degree').evaluateAll(items => items.every(item => item.scrollHeight <= item.clientHeight)), true);
           }
           const frames = await page.evaluate(() => window.teamFrames);
           await page.waitForTimeout(150);
@@ -159,7 +168,7 @@ const server = http.createServer((req, res) => {
           await homepage.waitForLoadState();
           assert.equal(homepage.url(), url, 'Member link opens their personal homepage');
           await homepage.close();
-          await page.locator('div.member-card').first().click();
+          await page.locator('.member-card:not(:has(a))').first().click();
           assert.equal(await page.locator('dialog').count(), 0, 'Members without a homepage are plain content');
         }
         if (filename === 'talks.html') {

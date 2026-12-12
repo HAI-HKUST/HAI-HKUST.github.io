@@ -17,7 +17,10 @@ let dialogReturnFocus = null;
 let inertedElements = [];
 
 function currentLang() {
-  return document.documentElement.lang === 'zh-CN' ? 'zh' : 'en';
+  const htmlLang = document.documentElement.lang;
+  if (htmlLang === 'zh-Hant') return 'zh-Hant';
+  if (htmlLang === 'zh-CN') return 'zh';
+  return 'en';
 }
 
 function dict() {
@@ -36,7 +39,8 @@ function formatDate(value) {
   if (!value) return '';
   const date = new Date(`${value}T00:00:00`);
   if (Number.isNaN(date.getTime())) return value;
-  return currentLang() === 'zh'
+  const lang = currentLang();
+  return (lang === 'zh' || lang === 'zh-Hant')
     ? `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, '0')}.${String(date.getDate()).padStart(2, '0')}`
     : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 }

@@ -78,6 +78,7 @@ class SiteContracts(unittest.TestCase):
         ids = re.findall(r"^\s+id:\s*'([^']+)'", data, re.M)
         self.assertGreaterEqual(len(ids), 2)
         self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(len(re.findall(r"^\s+'zh-Hant':\s*\{", data, re.M)), len(ids))
         self.assertIn("getTalkById", data)
         self.assertIn("talksByStatus", data)
 

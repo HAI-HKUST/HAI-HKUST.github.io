@@ -125,14 +125,25 @@ def check_ref(ref: str, file: Path, root: Path) -> None:
 
 def translation_keys(root: Path) -> set[str]:
     text = (root / "assets/js/i18n.js").read_text(encoding="utf-8")
-    separator = text.find('\n  "en":')
-    if separator < 0:
-        raise ValueError("English translation dictionary missing")
-    zh = re.findall(r'^\s{4}"([^"]+)":', text[:separator], re.M)
-    en = re.findall(r'^\s{4}"([^"]+)":', text[separator:], re.M)
-    if len(zh) != len(set(zh)) or len(en) != len(set(en)) or set(zh) != set(en):
-        raise ValueError("Duplicate or unmatched bilingual keys")
-    return set(zh)
+    payload = text.removeprefix("export const translations = ").strip().removesuffix(";")
+
+    def no_duplicates(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate translation key: {key}")
+            result[key] = value
+        return result
+
+    data = json.loads(payload, object_pairs_hook=no_duplicates)
+    required = ("zh", "zh-Hant", "en")
+    missing = [locale for locale in required if locale not in data]
+    if missing:
+        raise ValueError(f"Missing translation locales: {', '.join(missing)}")
+    key_sets = [set(data[locale].keys()) for locale in required]
+    if not all(keys == key_sets[0] for keys in key_sets[1:]):
+        raise ValueError("Unmatched trilingual keys across zh, zh-Hant, and en")
+    return key_sets[0]
 
 
 def verify(root: Path) -> None:

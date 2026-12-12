@@ -27,6 +27,19 @@ export const talks = [
       topics: ['如何统一机器人基模的语义推理和世界生成', '如何有效利用大规模 Ego 数据', '人机联合训练带来怎样的 Scaling Law', '科研思路的分享与计划构建'],
       tags: ['机器人基础模型', 'Ego 数据', '人机联合训练', '科研规划']
     },
+    'zh-Hant': {
+      coverTitle: 'UniWAM · 人機聯合訓練',
+      slot: '第二場分享',
+      type: '研究者分享',
+      title: 'UniWAM: 揭開人機聯合訓練 Scaling Law',
+      abstract: '從機械人基模的語義推理與世界生成，到大規模 Ego 數據和人機聯合訓練，再到科研如何開始與長期計劃的構建，與宋文軒一起交流機械人基礎模型的研究與實踐。',
+      time: '10 月 22 日 · 週四 19:00–20:00（香港／北京時間）',
+      presenter: '宋文軒',
+      affiliation: '香港科技大學 · 機械人與自主系統學系博士二年級',
+      bio: '宋文軒，現為香港科技大學機械人與自主系統學系博士二年級學生，導師是李昊晶教授，研究方向為機械人基礎模型。Google Scholar 引用超 1400，曾獲 AAAI 最佳論文獎、IROS ScaleInfra Workshop 最佳工具論文獎、ICRA 競賽冠軍、螞蟻 InTech 獎學金 Future、中國具身智能學術新銳 20 人等榮譽。',
+      topics: ['如何統一機械人基模的語義推理和世界生成', '如何有效利用大規模 Ego 數據', '人機聯合訓練帶來怎樣的 Scaling Law', '科研思路的分享與計劃構建'],
+      tags: ['機械人基礎模型', 'Ego 數據', '人機聯合訓練', '科研規劃']
+    },
     en: {
       coverTitle: 'UniWAM · Human–Robot Joint Training',
       slot: 'Talk 02',
@@ -60,6 +73,18 @@ export const talks = [
       bio: 'Sailing 是中国科学院自动化研究所（CASIA）模式识别国家重点实验室（NLPR）三年级硕士生，师从连文昭教授；同时也是罗格斯大学研究实习生、清华大学准博士生（incoming PhD）、腾讯 Robotics 具身基础模型实习生。研究方向包括机器人操作、灵巧操作与视觉-语言-动作（VLA），重点关注面向真实机器人系统的多模态感知与具身智能。',
       tags: ['视觉-语言-动作', '可供性学习', '灵巧操作', '主动感知']
       ,topics: ['面向真实机器人操作的可供性学习', '主动感知与从 2D 到 4D 的 affordance flow', 'A4A、A2A、BridgeAct 等工作的研究问题与实践经验']
+    },
+    'zh-Hant': {
+      slot: '首場分享',
+      type: '研究者分享',
+      title: 'From perception to action with affordance learning',
+      abstract: 'Sailing 專注於面向操作的可供性（affordance for manipulation）與視覺-語言-動作（VLA）系統。本次分享從感知到行動，重點圍繞可供性學習、主動感知與從 2D 到 4D 的 affordance flow，並結合 A4A、A2A、BridgeAct 等近期工作，介紹真實機械人操作中的研究問題與實踐經驗。',
+      open: '面向全校開放',
+      presenter: 'Sailing',
+      affiliation: '中科院自動化所 NLPR · 清華大學準博士',
+      bio: 'Sailing 是中國科學院自動化研究所（CASIA）模式識別國家重點實驗室（NLPR）三年級碩士生，師從連文昭教授；同時也是羅格斯大學研究實習生、清華大學準博士生（incoming PhD）、騰訊 Robotics 具身基礎模型實習生。研究方向包括機械人操作、靈巧操作與視覺-語言-動作（VLA），重點關注面向真實機械人系統的多模態感知與具身智能。',
+      tags: ['視覺-語言-動作', '可供性學習', '靈巧操作', '主動感知'],
+      topics: ['面向真實機械人操作的可供性學習', '主動感知與從 2D 到 4D 的 affordance flow', 'A4A、A2A、BridgeAct 等工作的研究問題與實踐經驗']
     },
     en: {
       slot: 'Opening Talk',

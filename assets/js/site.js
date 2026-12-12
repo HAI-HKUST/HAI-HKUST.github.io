@@ -49,7 +49,7 @@ function injectLayout() {
         </nav>
         <div class="nav-actions">
           <a class="nav-github" href="https://github.com/HAI-HKUST" target="_blank" rel="noopener noreferrer" aria-label="HAI-HKUST GitHub">${githubIcon}</a>
-          <button class="lang-toggle" id="langToggle" aria-label="Switch language">EN</button>
+          <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language"><span lang="en">EN</span><span aria-hidden="true">/</span><span lang="zh-Hant">繁</span><span aria-hidden="true">/</span><span lang="zh-CN">简</span></button>
           <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="navLinks"><span></span></button>
         </div>
       </div>
@@ -69,43 +69,107 @@ function injectLayout() {
     </footer>`;
 }
 
+const LOCALES = {
+  en: { name: 'English', html: 'en', og: 'en_US' },
+  'zh-Hant': { name: '繁體中文', html: 'zh-Hant', og: 'zh_HK' },
+  zh: { name: '简体中文', html: 'zh-CN', og: 'zh_CN' }
+};
+const LOCALE_ORDER = ['en', 'zh-Hant', 'zh'];
+
+function normalizeLang(value) {
+  if (!value) return null;
+  const key = String(value).trim().toLowerCase();
+  if (key === 'en') return 'en';
+  if (key === 'zh-hant' || key === 'zh-hk' || key === 'zh-tw' || key === 'hant') return 'zh-Hant';
+  if (key === 'zh' || key === 'zh-cn' || key === 'zh-hans' || key === 'hans') return 'zh';
+  return null;
+}
+
+function nextLanguage(current) {
+  const index = LOCALE_ORDER.indexOf(current);
+  return LOCALE_ORDER[(index + 1) % LOCALE_ORDER.length];
+}
+
 const languageStorageKey = 'hkustgz-frontier-ai-lang-v2';
 function savedLanguage() {
-  try { return localStorage.getItem(languageStorageKey); } catch { return null; }
+  try { return normalizeLang(localStorage.getItem(languageStorageKey)); } catch { return null; }
 }
 function rememberLanguage(lang) {
   try { localStorage.setItem(languageStorageKey, lang); } catch {}
 }
 
-function setLanguage(lang) {
-  const dict = translations[lang] || translations.zh;
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
+function setLanguage(requested) {
+  const lang = normalizeLang(requested) || 'en';
+  const locale = LOCALES[lang];
+  const dict = translations[lang] || translations.en;
+  document.documentElement.lang = locale.html;
+  document.querySelector('meta[property="og:locale"]')?.setAttribute('content', locale.og);
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.dataset.i18n;
     if (dict[key] !== undefined) el.textContent = dict[key];
     if ((key === 'brand' || key === 'brandSub') && el.closest('.site-header, .footer-brand')) {
-      const parts = dict[key] === translations.zh.brand
-        ? ['香港科技大学', '前沿人工智能社区'] : ['HKUST Frontier AI Community'];
+      const isZh = dict[key] === translations.zh.brand;
+      const isHant = dict[key] === translations['zh-Hant'].brand;
+      const parts = isZh
+        ? ['香港科技大学', '前沿人工智能社区']
+        : isHant
+          ? ['香港科技大學', '前沿人工智能社區']
+          : ['HKUST Frontier AI Community'];
       el.replaceChildren(...parts.map((part) => {
         const line = document.createElement('span');
         line.className = 'brand-line';
         line.textContent = part;
         return line;
       }));
-      if (dict[key] === translations.zh.brand) {
+      if (isZh || isHant) {
         const line = el.lastChild;
         const accent = document.createElement('span');
         accent.className = 'brand-accent';
         accent.textContent = '前沿人工智能';
-        line.replaceChildren(accent, document.createTextNode('社区'));
+        line.replaceChildren(accent, document.createTextNode(isHant ? '社區' : '社区'));
       }
     }
   });
   const toggle = document.getElementById('langToggle');
-  if (toggle) toggle.textContent = lang === 'zh' ? 'EN' : '中文';
+  if (toggle) {
+    const next = LOCALES[nextLanguage(lang)];
+    const label = lang === 'zh'
+      ? `当前语言为${locale.name}，切换到${next.name}`
+      : lang === 'zh-Hant'
+        ? `目前語言為${locale.name}，切換至${next.name}`
+        : `Current language: ${locale.name}. Switch to ${next.name}`;
+    toggle.setAttribute('aria-label', label);
+  }
   rememberLanguage(lang);
   refreshTalks();
   dispatchEvent(new Event('hai:language'));
+}
+
+function initReveal() {
+  const nodes = [...document.querySelectorAll('main .reveal')];
+  if (!nodes.length) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+    nodes.forEach((el) => el.classList.add('is-visible'));
+    return;
+  }
+  document.documentElement.classList.add('js-reveal');
+  const vh = window.innerHeight || 900;
+  const pending = [];
+  nodes.forEach((el) => {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < vh * 0.96) el.classList.add('is-visible');
+    else pending.push(el);
+  });
+  if (!pending.length) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      io.unobserve(entry.target);
+    });
+  }, { threshold: 0.08, rootMargin: '0px 0px -28px 0px' });
+  pending.forEach((el) => io.observe(el));
+  pageController.signal.addEventListener('abort', () => io.disconnect(), { once: true });
 }
 
 function initCounters() {
@@ -181,16 +245,20 @@ function initAccordion() {
 function initCardEffects() {
   if (matchMedia('(pointer: coarse)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   document.querySelectorAll('[data-tilt]').forEach((card) => {
-    const max = Number(card.dataset.tiltMax || 6);
+    const max = Number(card.dataset.tiltMax || 5);
     card.addEventListener('mousemove', (e) => {
       const r = card.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width - .5;
       const y = (e.clientY - r.top) / r.height - .5;
-      card.style.transform = `perspective(900px) rotateX(${-y * max}deg) rotateY(${x * max}deg) translateY(-3px)`;
+      card.classList.add('is-tilting');
+      card.style.transform = `perspective(900px) rotateX(${-y * max}deg) rotateY(${x * max}deg) translateY(-4px)`;
       card.style.setProperty('--mx', `${(x + .5) * 100}%`);
       card.style.setProperty('--my', `${(y + .5) * 100}%`);
     });
-    card.addEventListener('mouseleave', () => { card.style.transform = ''; });
+    card.addEventListener('mouseleave', () => {
+      card.classList.remove('is-tilting');
+      card.style.transform = '';
+    });
   });
   document.querySelectorAll('.magnetic').forEach((el) => {
     el.addEventListener('mousemove', (e) => {
@@ -304,8 +372,13 @@ function initMenu() {
     document.body.classList.toggle('menu-open', open);
     nav.inert = mobile.matches && !open;
     menu.setAttribute('aria-expanded', String(open));
-    const chinese = document.documentElement.lang === 'zh-CN';
-    menu.setAttribute('aria-label', chinese ? (open ? '????' : '????') : (open ? 'Close navigation' : 'Open navigation'));
+    const htmlLang = document.documentElement.lang;
+    const label = htmlLang === 'zh-CN'
+      ? (open ? '关闭导航' : '打开导航')
+      : htmlLang === 'zh-Hant'
+        ? (open ? '關閉導航' : '打開導航')
+        : (open ? 'Close navigation' : 'Open navigation');
+    menu.setAttribute('aria-label', label);
     if (restoreFocus) menu.focus();
   };
   const reset = () => {
@@ -332,10 +405,11 @@ function initMenu() {
   setMenu(false);
 }
 
-function initPage(lang = document.documentElement.lang === 'zh-CN' ? 'zh' : 'en') {
+function initPage(lang = normalizeLang(document.documentElement.lang) || 'en') {
   pageController?.abort();
   pageController = new AbortController();
   setLanguage(lang);
+  initReveal();
   initCounters();
   initScrollUI();
   initAccordion();
@@ -415,12 +489,19 @@ function initNavigation() {
 
 document.addEventListener('DOMContentLoaded', () => {
   injectLayout();
-  const requestedLang = new URLSearchParams(location.search).get('lang');
-  let lang = (requestedLang === 'zh' || requestedLang === 'en')
-    ? requestedLang : savedLanguage() || 'en';
+  const requestedLang = normalizeLang(new URLSearchParams(location.search).get('lang'));
+  let lang = requestedLang || savedLanguage() || 'en';
   document.getElementById('langToggle')?.addEventListener('click', () => {
-    lang = lang === 'zh' ? 'en' : 'zh';
+    lang = nextLanguage(lang);
     setLanguage(lang);
+  });
+  window.addEventListener('storage', (event) => {
+    if (event.key !== languageStorageKey) return;
+    const synced = normalizeLang(event.newValue);
+    if (synced && synced !== lang) {
+      lang = synced;
+      setLanguage(lang);
+    }
   });
   initPage(lang);
   initMenu();
