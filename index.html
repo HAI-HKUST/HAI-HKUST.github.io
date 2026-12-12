@@ -3,8 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-
-  <meta name="theme-color" content="#041536">
+  <meta name="theme-color" content="#06152c">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-Bz5Eu2NpdqFTC6owhSaCbYLAIMD3mim2+j+C1psJyW0='; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-src 'self' https://drive.google.com https://docs.google.com https://meeting.tencent.com">
   <title>HKUST Frontier AI Community</title>
@@ -38,22 +37,19 @@
 </head>
 <body class="page-home">
 <div class="scroll-progress" aria-hidden="true"><span></span></div>
-<div class="cursor-glow" aria-hidden="true"></div>
 <div data-site-header></div>
 <main>
   <section class="hero" id="top">
     <canvas id="networkCanvas" class="network-canvas" aria-hidden="true"></canvas>
     <div class="hero-grid" aria-hidden="true"></div>
-    <div class="hero-orb orb-one" data-parallax="-0.025"></div>
-    <div class="hero-orb orb-two" data-parallax="0.035"></div>
     <div class="hero-inner">
-      <div class="hero-copy reveal reveal-left">
-        <div class="eyebrow"><span class="eyebrow-pulse"></span><span data-i18n="homeEyebrow">HKUST · FRONTIER AI COMMUNITY</span></div>
-        <h1><span data-i18n="homeTitle1">See into the </span><span class="accent text-shimmer" data-i18n="homeTitleAccent">frontier</span><span data-i18n="homeTitle2">. Connect with each other.</span></h1>
+      <div class="hero-copy reveal">
+        <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span data-i18n="homeEyebrow">HKUST · FRONTIER AI COMMUNITY</span></div>
+        <h1><span data-i18n="homeTitle1">See into the </span><span class="accent" data-i18n="homeTitleAccent">frontier</span><span data-i18n="homeTitle2">. Connect with each other.</span></h1>
         <p class="hero-lead" data-i18n="homeLead">Rooted at HKUST and HKUST(GZ) and open to students, researchers, and practitioners passionate about AI—more than a place to attend talks, it is a platform to build projects, meet peers, access resources, and grow.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary magnetic" href="#benefits"><span data-i18n="explorePrograms">What You Gain</span><span class="link-chevron" aria-hidden="true"></span></a>
-          <a class="btn btn-ghost magnetic" href="https://github.com/HAI-HKUST" target="_blank" rel="noopener noreferrer"><span data-i18n="ctaJoin">Join the Community</span><span class="link-chevron" aria-hidden="true"></span></a>
+          <a class="btn btn-primary" href="#benefits"><span data-i18n="explorePrograms">What You Gain</span><span class="link-chevron" aria-hidden="true"></span></a>
+          <a class="btn btn-ghost" href="https://github.com/HAI-HKUST" target="_blank" rel="noopener noreferrer"><span data-i18n="ctaJoin">Join the Community</span><span class="link-chevron" aria-hidden="true"></span></a>
         </div>
         <div class="hero-facts" aria-label="Community overview">
           <div><strong data-counter="5">5</strong><span data-i18n="heroFact1">core benefits</span></div>
@@ -62,53 +58,82 @@
         </div>
       </div>
 
-      <div class="orbit-stage reveal reveal-right" data-tilt data-tilt-max="4">
-        <div class="orbit-board" aria-hidden="true" data-parallax="0.02">
-          <div class="orbit-halo halo-one"></div>
-          <div class="orbit-halo halo-two"></div>
-          <div class="orbit-ring ring-one"></div>
-          <div class="orbit-ring ring-two"></div>
+      <div class="orbit-stage reveal" data-orbit>
+        <div class="orbit-board">
+          <div class="orbit-halo halo-one" aria-hidden="true"></div>
+          <div class="orbit-halo halo-two" aria-hidden="true"></div>
+          <div class="orbit-ring ring-outer" aria-hidden="true"></div>
+          <div class="orbit-ring ring-mid" aria-hidden="true"></div>
+          <div class="orbit-ring ring-inner" aria-hidden="true"></div>
           <div class="orbit-core">
-            <div class="core-radar"></div>
-            <div><span data-i18n="orbitCore">Frontier AI</span><small data-i18n="orbitCoreSub">Connect · Share · Build</small></div>
+            <div class="core-radar" aria-hidden="true"></div>
+            <div>
+              <span data-i18n="orbitCore">Frontier AI</span>
+              <small data-i18n="orbitCoreSub">Connect · Share · Build</small>
+            </div>
           </div>
-          <div class="orbit-node node-a"><strong><i class="node-dot"></i><span data-i18n="orbitTalks">Research Talks</span></strong><span data-i18n="orbitTalksSub">Researchers &amp; Ideas</span></div>
-          <div class="orbit-node node-b"><strong><i class="node-dot"></i><span data-i18n="orbitGuide">Feiyue Handbook</span></strong><span data-i18n="orbitGuideSub">Applications &amp; Projects</span></div>
-          <div class="orbit-node node-c"><strong><i class="node-dot"></i><span data-i18n="orbitCollab">Collaboration</span></strong><span data-i18n="orbitCollabSub">Research Match</span></div>
-          <div class="data-spark spark-a"></div><div class="data-spark spark-b"></div><div class="data-spark spark-c"></div>
+          <a class="orbit-node node-a" href="talks.html">
+            <strong><i class="node-dot" aria-hidden="true"></i><span data-i18n="orbitTalks">Research Talks</span></strong>
+            <span data-i18n="orbitTalksSub">Researchers &amp; Ideas</span>
+          </a>
+          <a class="orbit-node node-b" href="handbook.html">
+            <strong><i class="node-dot" aria-hidden="true"></i><span data-i18n="orbitGuide">Feiyue Handbook</span></strong>
+            <span data-i18n="orbitGuideSub">Applications &amp; Projects</span>
+          </a>
+          <a class="orbit-node node-c" href="collaboration.html">
+            <strong><i class="node-dot" aria-hidden="true"></i><span data-i18n="orbitCollab">Collaboration</span></strong>
+            <span data-i18n="orbitCollabSub">Research Match</span>
+          </a>
         </div>
-        <div class="floating-note note-a"><span class="note-icon">✦</span><span data-i18n="floatNote1">Turn events into shared knowledge</span></div>
-        <div class="floating-note note-b"><span class="note-icon">↗</span><span data-i18n="floatNote2">Move from discussion to collaboration</span></div>
       </div>
     </div>
-    <a class="scroll-cue" href="#mission" aria-label="Scroll to content"><span></span><small data-i18n="scrollExplore">Explore</small></a>
   </section>
 
-  <section class="topic-marquee" aria-label="AI topics">
-    <div class="marquee-track">
-      <span>Multimodal AI</span><i>✦</i><span>Embodied Intelligence</span><i>✦</i><span>World Models</span><i>✦</i><span>AI for Science</span><i>✦</i><span>Generative Models</span><i>✦</i><span>Trustworthy AI</span><i>✦</i>
-      <span>Multimodal AI</span><i>✦</i><span>Embodied Intelligence</span><i>✦</i><span>World Models</span><i>✦</i><span>AI for Science</span><i>✦</i><span>Generative Models</span><i>✦</i><span>Trustworthy AI</span><i>✦</i>
+  <section class="topic-marquee" aria-label="AI research domains">
+    <div class="marquee-viewport">
+      <div class="marquee-track">
+        <span>Multimodal AI</span><i aria-hidden="true">✦</i><span>Embodied Intelligence</span><i aria-hidden="true">✦</i><span>World Models</span><i aria-hidden="true">✦</i><span>AI for Science</span><i aria-hidden="true">✦</i><span>Generative Models</span><i aria-hidden="true">✦</i><span>Trustworthy AI</span><i aria-hidden="true">✦</i>
+        <span aria-hidden="true">Multimodal AI</span><i aria-hidden="true">✦</i><span aria-hidden="true">Embodied Intelligence</span><i aria-hidden="true">✦</i><span aria-hidden="true">World Models</span><i aria-hidden="true">✦</i><span aria-hidden="true">AI for Science</span><i aria-hidden="true">✦</i><span aria-hidden="true">Generative Models</span><i aria-hidden="true">✦</i><span aria-hidden="true">Trustworthy AI</span><i aria-hidden="true">✦</i>
+      </div>
     </div>
   </section>
 
   <section class="section" id="mission">
     <div class="container">
-      <div class="section-heading reveal"><div class="kicker" data-i18n="missionKicker">OUR MISSION</div><div><h2 data-i18n="missionTitle">Three initiatives, one sustainable academic loop.</h2><p data-i18n="missionDesc">Talks expand perspectives, shared experience reduces information gaps, and collaboration turns ideas into tangible outcomes. Each track can stand alone—and reinforce the others.</p></div></div>
+      <div class="section-heading reveal">
+        <div class="kicker" data-i18n="missionKicker">OUR MISSION</div>
+        <div>
+          <h2 data-i18n="missionTitle">Three initiatives, one sustainable academic loop.</h2>
+          <p data-i18n="missionDesc">Talks expand perspectives, shared experience reduces information gaps, and collaboration turns ideas into tangible outcomes. Each track can stand alone—and reinforce the others.</p>
+        </div>
+      </div>
       <div class="pillars stagger-group">
-        <article class="pillar-card reveal interactive-card" data-tilt>
-          <div class="card-glow"></div><div class="pillar-number">01</div>
-          <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 18V7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v7A2.5 2.5 0 0 1 17.5 17H9l-5 3Z"/><path d="M8 9h8M8 13h5"/></svg></div>
-          <h3 data-i18n="p1Title">Frontier Talks &amp; Global Exchange</h3><p data-i18n="p1Desc">Invite AI and embodied intelligence researchers from leading universities across Mainland China, Hong Kong, Singapore, and the US to share problem framing, methods, and practice.</p><a class="text-link" href="talks.html"><span data-i18n="p1Link">Browse Past Talks</span><span class="link-chevron" aria-hidden="true"></span></a>
+        <article class="pillar-card reveal">
+          <div class="pillar-head">
+            <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 18V7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v7A2.5 2.5 0 0 1 17.5 17H9l-5 3Z"/><path d="M8 9h8M8 13h5"/></svg></div>
+            <span class="pillar-number">01</span>
+          </div>
+          <h3 data-i18n="p1Title">Frontier Talks &amp; Global Exchange</h3>
+          <p data-i18n="p1Desc">Invite AI and embodied intelligence researchers from leading universities across Mainland China, Hong Kong, Singapore, and the US to share problem framing, methods, and practice.</p>
+          <a class="text-link" href="talks.html"><span data-i18n="p1Link">Browse Past Talks</span><span class="link-chevron" aria-hidden="true"></span></a>
         </article>
-        <article class="pillar-card reveal interactive-card" data-tilt>
-          <div class="card-glow"></div><div class="pillar-number">02</div>
-          <div class="pillar-icon gold-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v12.5H7.5A2.5 2.5 0 0 1 5 17Z"/><path d="M18 8h1a1 1 0 0 1 1 1v10.5H8M8 9h7M8 13h5"/></svg></div>
-          <h3 data-i18n="p2Title">Feiyue Handbook &amp; Campus Tools</h3><p data-i18n="p2Desc">Co-build application and project retrospectives while maintaining open-source campus tools such as ELPA speaking prep and Chinese LaTeX résumé templates.</p><a class="text-link" href="handbook.html"><span data-i18n="p2Link">Explore Handbook &amp; Tools</span><span class="link-chevron" aria-hidden="true"></span></a>
+        <article class="pillar-card reveal">
+          <div class="pillar-head">
+            <div class="pillar-icon gold-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 4.5h10.5A2.5 2.5 0 0 1 18 7v12.5H7.5A2.5 2.5 0 0 1 5 17Z"/><path d="M18 8h1a1 1 0 0 1 1 1v10.5H8M8 9h7M8 13h5"/></svg></div>
+            <span class="pillar-number">02</span>
+          </div>
+          <h3 data-i18n="p2Title">Feiyue Handbook &amp; Campus Tools</h3>
+          <p data-i18n="p2Desc">Co-build application and project retrospectives while maintaining open-source campus tools such as ELPA speaking prep and Chinese LaTeX résumé templates.</p>
+          <a class="text-link" href="handbook.html"><span data-i18n="p2Link">Explore Handbook &amp; Tools</span><span class="link-chevron" aria-hidden="true"></span></a>
         </article>
-        <article class="pillar-card reveal interactive-card" data-tilt>
-          <div class="card-glow"></div><div class="pillar-number">03</div>
-          <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2.5 19c.6-4 2.1-6 4.5-6s3.9 2 4.5 6M12.5 19c.6-4 2.1-6 4.5-6s3.9 2 4.5 6M10 7h4"/></svg></div>
-          <h3 data-i18n="p3Title">Project Showcase &amp; Collaboration</h3><p data-i18n="p3Desc">Showcase research outcomes, technical projects, and startup ideas on our website, and connect for Challenge Cup, Internet+, programming, and math modeling competitions.</p><a class="text-link" href="collaboration.html"><span data-i18n="p3Link">Explore Collaboration</span><span class="link-chevron" aria-hidden="true"></span></a>
+        <article class="pillar-card reveal">
+          <div class="pillar-head">
+            <div class="pillar-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="7" cy="8" r="3"/><circle cx="17" cy="8" r="3"/><path d="M2.5 19c.6-4 2.1-6 4.5-6s3.9 2 4.5 6M12.5 19c.6-4 2.1-6 4.5-6s3.9 2 4.5 6M10 7h4"/></svg></div>
+            <span class="pillar-number">03</span>
+          </div>
+          <h3 data-i18n="p3Title">Project Showcase &amp; Collaboration</h3>
+          <p data-i18n="p3Desc">Showcase research outcomes, technical projects, and startup ideas on our website, and connect for Challenge Cup, Internet+, programming, and math modeling competitions.</p>
+          <a class="text-link" href="collaboration.html"><span data-i18n="p3Link">Explore Collaboration</span><span class="link-chevron" aria-hidden="true"></span></a>
         </article>
       </div>
     </div>
@@ -117,7 +142,11 @@
   <section class="section stat-section">
     <div class="container">
       <div class="stat-panel reveal">
-        <div class="stat-intro"><div class="kicker" data-i18n="glanceKicker">COMMUNITY ECOSYSTEM</div><h2 data-i18n="glanceTitle">More than events—a platform to build, connect, and grow.</h2><p data-i18n="glanceDesc">Whether you are exploring frontier research, shipping projects, joining competitions, or stepping into open-source communities, HAI-HKUST connects campus resources with the wider AI world.</p></div>
+        <div class="stat-intro">
+          <div class="kicker light" data-i18n="glanceKicker">COMMUNITY ECOSYSTEM</div>
+          <h2 data-i18n="glanceTitle">More than events—a platform to build, connect, and grow.</h2>
+          <p data-i18n="glanceDesc">Whether you are exploring frontier research, shipping projects, joining competitions, or stepping into open-source communities, HAI-HKUST connects campus resources with the wider AI world.</p>
+        </div>
         <div class="stat-grid">
           <div class="stat-item"><strong data-counter="2">2</strong><span data-i18n="stat1">recorded frontier talks</span></div>
           <div class="stat-item"><strong data-counter="6">6</strong><span data-i18n="stat2">curated tools &amp; guides</span></div>
@@ -128,40 +157,41 @@
     </div>
   </section>
 
-  <section class="section benefits-section" id="benefits">
+  <section class="section section-tinted benefits-section" id="benefits">
     <div class="container">
-      <div class="section-heading reveal"><div class="kicker" data-i18n="benefitsKicker">WHY JOIN US</div><div><h2 data-i18n="benefitsTitle">What you gain by joining HAI-HKUST</h2><p data-i18n="benefitsDesc">More than a place to attend talks—a platform to build projects, meet peers, access resources, and accumulate real experience.</p></div></div>
+      <div class="section-heading reveal">
+        <div class="kicker" data-i18n="benefitsKicker">WHY JOIN US</div>
+        <div>
+          <h2 data-i18n="benefitsTitle">What you gain by joining HAI-HKUST</h2>
+          <p data-i18n="benefitsDesc">More than a place to attend talks—a platform to build projects, meet peers, access resources, and accumulate real experience.</p>
+        </div>
+      </div>
       <div class="benefit-grid stagger-group">
-        <article class="benefit-card reveal interactive-card" data-tilt>
-          <div class="card-glow"></div>
+        <article class="benefit-card reveal">
           <div class="benefit-head"><span class="benefit-num">01</span><span class="benefit-tag" data-i18n="ben1Tag">Showcase &amp; Recognition</span></div>
           <h3 data-i18n="ben1Title">Participate and ship outcomes</h3>
           <p data-i18n="ben1Desc">Active contributors earn community membership certificates. Research outcomes, engineering projects, and startup ideas can be showcased on our official website for feedback, visibility, and potential collaborators.</p>
           <a class="text-link" href="collaboration.html"><span data-i18n="ben1Link">Explore Project Showcase</span><span class="link-chevron" aria-hidden="true"></span></a>
         </article>
-        <article class="benefit-card reveal interactive-card" data-tilt>
-          <div class="card-glow"></div>
+        <article class="benefit-card reveal">
           <div class="benefit-head"><span class="benefit-num">02</span><span class="benefit-tag" data-i18n="ben2Tag">Mentorship &amp; Competitions</span></div>
           <h3 data-i18n="ben2Title">Conversations and mentorship</h3>
           <p data-i18n="ben2Desc">Join internal sharing sessions and casual dinners with senior students to talk research, engineering, and industry. Students interested in competitions can also connect for Challenge Cup, Internet+, programming, and math modeling.</p>
           <a class="text-link" href="collaboration.html#project-board"><span data-i18n="ben2Link">Join Competition Exchange</span><span class="link-chevron" aria-hidden="true"></span></a>
         </article>
-        <article class="benefit-card reveal interactive-card" data-tilt>
-          <div class="card-glow"></div>
+        <article class="benefit-card reveal">
           <div class="benefit-head"><span class="benefit-num">03</span><span class="benefit-tag" data-i18n="ben3Tag">Global Network</span></div>
           <h3 data-i18n="ben3Title">Insights and opportunities beyond campus</h3>
           <p data-i18n="ben3Desc">Talks, industry updates, and internship leads are shared with core contributors first. When conditions permit, we organize company visits and exchanges with AI and embodied intelligence researchers across Tsinghua/PKU/C9, Hong Kong, Singapore, and the US.</p>
           <a class="text-link" href="talks.html"><span data-i18n="ben3Link">Browse Past Talks</span><span class="link-chevron" aria-hidden="true"></span></a>
         </article>
-        <article class="benefit-card reveal interactive-card" data-tilt>
-          <div class="card-glow"></div>
+        <article class="benefit-card reveal">
           <div class="benefit-head"><span class="benefit-num">04</span><span class="benefit-tag" data-i18n="ben4Tag">Campus Linkages</span></div>
           <h3 data-i18n="ben4Title">Step onto the stage—and help build it</h3>
           <p data-i18n="ben4Desc">We are exploring joint events with HKUST GSAA, the Entrepreneurship Association, and the Career Association—bringing together faculty, alumni, and industry for AI × Research, Entrepreneurship, and Careers, where contributors lead planning, guest outreach, and execution.</p>
           <a class="text-link" href="team.html"><span data-i18n="ben4Link">Meet the Team</span><span class="link-chevron" aria-hidden="true"></span></a>
         </article>
-        <article class="benefit-card reveal interactive-card" data-tilt>
-          <div class="card-glow"></div>
+        <article class="benefit-card reveal">
           <div class="benefit-head"><span class="benefit-num">05</span><span class="benefit-tag" data-i18n="ben5Tag">Open Source</span></div>
           <h3 data-i18n="ben5Title">From campus to open-source communities</h3>
           <p data-i18n="ben5Desc">We are connecting with open-source communities such as Datawhale to explore AI+X campus tours, embodied AI technical sharing, and open-source co-building so members can find long-term directions to contribute.</p>
@@ -171,45 +201,94 @@
     </div>
   </section>
 
-  <section class="section dark-section constellation-section">
-    <div class="constellation" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <section class="section dark-section">
     <div class="container">
-      <div class="section-heading reveal"><div class="kicker" data-i18n="systemKicker">COMMUNITY SYSTEM</div><div><h2 data-i18n="systemTitle">From one talk, to shared knowledge, to a collaborative project.</h2><p data-i18n="systemDesc">A community event should not end when the room clears. Talks become recordings and notes, projects gain visibility on the site, and aligned members continue building together.</p></div></div>
+      <div class="section-heading reveal">
+        <div class="kicker light" data-i18n="systemKicker">COMMUNITY SYSTEM</div>
+        <div>
+          <h2 data-i18n="systemTitle">From one talk, to shared knowledge, to a collaborative project.</h2>
+          <p data-i18n="systemDesc">A community event should not end when the room clears. Talks become recordings and notes, projects gain visibility on the site, and aligned members continue building together.</p>
+        </div>
+      </div>
       <div class="program-grid stagger-group">
-        <article class="program-card reveal interactive-card"><span class="program-arrow">↗</span><div class="program-meta" data-i18n="prog1Meta">01 · Talks</div><h3 data-i18n="prog1Title">Frontier Research Talks</h3><p data-i18n="prog1Desc">Open talks with researchers in AI and embodied intelligence, focused on why a problem matters, how a method emerged, and how research actually moves forward.</p><div class="tag-list"><span class="tag" data-i18n="tagKeynote">Keynote</span><span class="tag">Q&amp;A</span><span class="tag" data-i18n="tagStory">Research Story</span></div></article>
-        <article class="program-card reveal interactive-card"><span class="program-arrow">↗</span><div class="program-meta" data-i18n="prog2Meta">02 · Showcase &amp; Competitions</div><h3 data-i18n="prog2Title">Project Showcase &amp; Competition Mentorship</h3><p data-i18n="prog2Desc">Feature research, engineering, and startup projects on our website, and connect with seniors for Challenge Cup, Internet+, programming, and math modeling.</p><div class="tag-list"><span class="tag" data-i18n="tagPaper">Project Showcase</span><span class="tag" data-i18n="tagWorkshop">Competition Guide</span></div></article>
-        <article class="program-card reveal interactive-card"><span class="program-arrow">↗</span><div class="program-meta" data-i18n="prog3Meta">03 · Handbook &amp; Tools</div><h3 data-i18n="prog3Title">Feiyue Handbook &amp; Student Tools</h3><p data-i18n="prog3Desc">Co-building application and project retrospectives alongside practical campus resources like ELPA speaking prep and Chinese LaTeX résumé templates.</p><div class="tag-list"><span class="tag" data-i18n="tagApplications">Applications</span><span class="tag" data-i18n="tagProjects">Campus Tools</span></div></article>
-        <article class="program-card reveal interactive-card"><span class="program-arrow">↗</span><div class="program-meta" data-i18n="prog4Meta">04 · Ecosystem</div><h3 data-i18n="prog4Title">Campus Linkages &amp; Open Source</h3><p data-i18n="prog4Desc">Exploring joint events with HKUST GSAA, Entrepreneurship &amp; Career Associations, company visits, and AI+X open-source co-building with communities like Datawhale.</p><div class="tag-list"><span class="tag">GSAA</span><span class="tag">Datawhale</span><span class="tag">AI+X</span></div></article>
+        <article class="program-card reveal">
+          <div class="program-meta" data-i18n="prog1Meta">01 · Talks</div>
+          <h3 data-i18n="prog1Title">Frontier Research Talks</h3>
+          <p data-i18n="prog1Desc">Open talks with researchers in AI and embodied intelligence, focused on why a problem matters, how a method emerged, and how research actually moves forward.</p>
+          <div class="tag-list"><span class="tag" data-i18n="tagKeynote">Keynote</span><span class="tag">Q&amp;A</span><span class="tag" data-i18n="tagStory">Research Story</span></div>
+        </article>
+        <article class="program-card reveal">
+          <div class="program-meta" data-i18n="prog2Meta">02 · Showcase &amp; Competitions</div>
+          <h3 data-i18n="prog2Title">Project Showcase &amp; Competition Mentorship</h3>
+          <p data-i18n="prog2Desc">Feature research, engineering, and startup projects on our website, and connect with seniors for Challenge Cup, Internet+, programming, and math modeling.</p>
+          <div class="tag-list"><span class="tag" data-i18n="tagPaper">Project Showcase</span><span class="tag" data-i18n="tagWorkshop">Competition Guide</span></div>
+        </article>
+        <article class="program-card reveal">
+          <div class="program-meta" data-i18n="prog3Meta">03 · Handbook &amp; Tools</div>
+          <h3 data-i18n="prog3Title">Feiyue Handbook &amp; Student Tools</h3>
+          <p data-i18n="prog3Desc">Co-building application and project retrospectives alongside practical campus resources like ELPA speaking prep and Chinese LaTeX résumé templates.</p>
+          <div class="tag-list"><span class="tag" data-i18n="tagApplications">Applications</span><span class="tag" data-i18n="tagProjects">Campus Tools</span></div>
+        </article>
+        <article class="program-card reveal">
+          <div class="program-meta" data-i18n="prog4Meta">04 · Ecosystem</div>
+          <h3 data-i18n="prog4Title">Campus Linkages &amp; Open Source</h3>
+          <p data-i18n="prog4Desc">Exploring joint events with HKUST GSAA, Entrepreneurship &amp; Career Associations, company visits, and AI+X open-source co-building with communities like Datawhale.</p>
+          <div class="tag-list"><span class="tag">GSAA</span><span class="tag">Datawhale</span><span class="tag">AI+X</span></div>
+        </article>
       </div>
     </div>
   </section>
 
   <section class="section audience-section">
     <div class="container">
-      <div class="section-heading reveal"><div class="kicker" data-i18n="audienceKicker">HOW TO PARTICIPATE</div><div><h2 data-i18n="audienceTitle">Whatever your stage, there is a useful place to begin.</h2><p data-i18n="audienceDesc">You do not need to be an expert first. A clear question, one carefully prepared paper, or an honest experience can all become valuable contributions.</p></div></div>
+      <div class="section-heading reveal">
+        <div class="kicker" data-i18n="audienceKicker">HOW TO PARTICIPATE</div>
+        <div>
+          <h2 data-i18n="audienceTitle">Whatever your stage, there is a useful place to begin.</h2>
+          <p data-i18n="audienceDesc">You do not need to be an expert first. A clear question, one carefully prepared paper, or an honest experience can all become valuable contributions.</p>
+        </div>
+      </div>
       <div class="audience-grid stagger-group">
-        <article class="audience-card reveal"><span>01</span><h3 data-i18n="aud1Title">I want to explore frontier research</h3><p data-i18n="aud1Desc">Join research talks and exchanges, watch past recordings, and build a clear map of frontier AI directions.</p><a href="talks.html" data-i18n="aud1Link">Explore Research Talks</a></article>
-        <article class="audience-card reveal"><span>02</span><h3 data-i18n="aud2Title">I want to build projects or join competitions</h3><p data-i18n="aud2Desc">Showcase research, engineering, or startup projects on our website, or connect for Challenge Cup, Internet+, programming, and math modeling.</p><a href="collaboration.html" data-i18n="aud2Link">Explore Collaboration</a></article>
-        <article class="audience-card reveal"><span>03</span><h3 data-i18n="aud3Title">I want to help build the community</h3><p data-i18n="aud3Desc">Join the team to lead events, guest outreach, campus linkages, and open-source co-building—while earning certificates and lasting connections.</p><a href="team.html" data-i18n="aud3Link">Meet &amp; Join the Team</a></article>
+        <article class="audience-card reveal"><span>01</span><h3 data-i18n="aud1Title">I want to explore frontier research</h3><p data-i18n="aud1Desc">Join research talks and exchanges, watch past recordings, and build a clear map of frontier AI directions.</p><a class="text-link" href="talks.html"><span data-i18n="aud1Link">Explore Research Talks</span><span class="link-chevron" aria-hidden="true"></span></a></article>
+        <article class="audience-card reveal"><span>02</span><h3 data-i18n="aud2Title">I want to build projects or join competitions</h3><p data-i18n="aud2Desc">Showcase research, engineering, or startup projects on our website, or connect for Challenge Cup, Internet+, programming, and math modeling.</p><a class="text-link" href="collaboration.html"><span data-i18n="aud2Link">Explore Collaboration</span><span class="link-chevron" aria-hidden="true"></span></a></article>
+        <article class="audience-card reveal"><span>03</span><h3 data-i18n="aud3Title">I want to help build the community</h3><p data-i18n="aud3Desc">Join the team to lead events, guest outreach, campus linkages, and open-source co-building—while earning certificates and lasting connections.</p><a class="text-link" href="team.html"><span data-i18n="aud3Link">Meet &amp; Join the Team</span><span class="link-chevron" aria-hidden="true"></span></a></article>
       </div>
     </div>
   </section>
 
-  <section class="section faq-section">
+  <section class="section section-tinted faq-section">
     <div class="container narrow-container">
-      <div class="section-heading reveal"><div class="kicker" data-i18n="faqKicker">COMMON QUESTIONS</div><div><h2 data-i18n="faqTitle">Frequently Asked Questions</h2><p data-i18n="faqDesc">The community stays open and accessible while holding a high bar for content quality, respect for time, and clear contribution.</p></div></div>
+      <div class="section-heading reveal">
+        <div class="kicker" data-i18n="faqKicker">COMMON QUESTIONS</div>
+        <div>
+          <h2 data-i18n="faqTitle">Frequently Asked Questions</h2>
+          <p data-i18n="faqDesc">The community stays open and accessible while holding a high bar for content quality, respect for time, and clear contribution.</p>
+        </div>
+      </div>
       <div class="accordion reveal">
-        <article class="accordion-item"><button type="button" aria-controls="faq-panel-1"><span data-i18n="faq1Q">Do I need to be an AI major?</span><i></i></button><div class="accordion-panel" id="faq-panel-1" aria-hidden="true"><p data-i18n="faq1A">No. Anyone interested in AI research, engineering, competitions, or interdisciplinary collaboration can join public events. Individual projects may list specific prerequisites.</p></div></article>
-        <article class="accordion-item"><button type="button" aria-controls="faq-panel-2"><span data-i18n="faq2Q">Can I collaborate without research experience?</span><i></i></button><div class="accordion-panel" id="faq-panel-2" aria-hidden="true"><p data-i18n="faq2A">Yes. Start with talks, internal sharing and casual dinners, competition teams, open-source contributions, or event operations. Concrete small goals are the best way to grow.</p></div></article>
-        <article class="accordion-item"><button type="button" aria-controls="faq-panel-3"><span data-i18n="faq3Q">Must handbook stories be published under real names?</span><i></i></button><div class="accordion-panel" id="faq-panel-3" aria-hidden="true"><p data-i18n="faq3A">No. Contributors may publish under a real name, pseudonym, or anonymously. Privacy and sensitive details will be reviewed before publication.</p></div></article>
-        <article class="accordion-item"><button type="button" aria-controls="faq-panel-4"><span data-i18n="faq4Q">How is the community organized?</span><i></i></button><div class="accordion-panel" id="faq-panel-4" aria-hidden="true"><p data-i18n="faq4A">HAI-HKUST is an open academic community initiated and maintained by students at HKUST and HKUST(GZ), rather than an official university administrative office. We organize talks, project showcases, and campus-to-open-source collaborations openly via our GitHub organization.</p></div></article>
+        <article class="accordion-item"><button type="button" aria-controls="faq-panel-1"><span data-i18n="faq1Q">Do I need to be an AI major?</span><i aria-hidden="true"></i></button><div class="accordion-panel" id="faq-panel-1" aria-hidden="true"><p data-i18n="faq1A">No. Anyone interested in AI research, engineering, competitions, or interdisciplinary collaboration can join public events. Individual projects may list specific prerequisites.</p></div></article>
+        <article class="accordion-item"><button type="button" aria-controls="faq-panel-2"><span data-i18n="faq2Q">Can I collaborate without research experience?</span><i aria-hidden="true"></i></button><div class="accordion-panel" id="faq-panel-2" aria-hidden="true"><p data-i18n="faq2A">Yes. Start with talks, internal sharing and casual dinners, competition teams, open-source contributions, or event operations. Concrete small goals are the best way to grow.</p></div></article>
+        <article class="accordion-item"><button type="button" aria-controls="faq-panel-3"><span data-i18n="faq3Q">Must handbook stories be published under real names?</span><i aria-hidden="true"></i></button><div class="accordion-panel" id="faq-panel-3" aria-hidden="true"><p data-i18n="faq3A">No. Contributors may publish under a real name, pseudonym, or anonymously. Privacy and sensitive details will be reviewed before publication.</p></div></article>
+        <article class="accordion-item"><button type="button" aria-controls="faq-panel-4"><span data-i18n="faq4Q">How is the community organized?</span><i aria-hidden="true"></i></button><div class="accordion-panel" id="faq-panel-4" aria-hidden="true"><p data-i18n="faq4A">HAI-HKUST is an open academic community initiated and maintained by students at HKUST and HKUST(GZ), rather than an official university administrative office. We organize talks, project showcases, and campus-to-open-source collaborations openly via our GitHub organization.</p></div></article>
       </div>
     </div>
   </section>
 
-  <section class="cta-band"><div class="cta-noise" aria-hidden="true"></div><div class="container cta-band-inner"><div><div class="kicker light" data-i18n="ctaKicker">OPEN COMMUNITY</div><h2 data-i18n="ctaTitle">Let’s build a stronger frontier AI academic culture at HKUST.</h2><p data-i18n="ctaDesc">Join as a contributor, showcase your project, recommend a speaker, or connect with peers through our GitHub organization.</p></div><div class="cta-actions"><a class="btn btn-primary magnetic" href="https://github.com/HAI-HKUST" target="_blank" rel="noopener noreferrer"><span data-i18n="ctaJoin">Join the Community</span><span class="link-chevron" aria-hidden="true"></span></a><a class="btn btn-ghost magnetic" href="team.html"><span data-i18n="viewTeam">View the Team</span></a></div></div></section>
+  <section class="cta-band">
+    <div class="container cta-band-inner">
+      <div>
+        <div class="kicker light" data-i18n="ctaKicker">OPEN COMMUNITY</div>
+        <h2 data-i18n="ctaTitle">Let’s build a stronger frontier AI academic culture at HKUST.</h2>
+        <p data-i18n="ctaDesc">Join as a contributor, showcase your project, recommend a speaker, or connect with peers through our GitHub organization.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://github.com/HAI-HKUST" target="_blank" rel="noopener noreferrer"><span data-i18n="ctaJoin">Join the Community</span><span class="link-chevron" aria-hidden="true"></span></a>
+        <a class="btn btn-ghost" href="team.html"><span data-i18n="viewTeam">View the Team</span></a>
+      </div>
+    </div>
+  </section>
 </main>
-<button class="back-to-top" aria-label="Back to top">↑</button>
+<button class="back-to-top" type="button" aria-label="Back to top">↑</button>
 <div data-site-footer></div>
 <script type="module" src="assets/js/site.js"></script>
 </body>
