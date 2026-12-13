@@ -105,20 +105,27 @@ class SiteContracts(unittest.TestCase):
 
         home = (ROOT / "index.html").read_text(encoding="utf-8")
         self.assertEqual(len(re.findall(r'class="benefit-card\b', home)), 5)
-        self.assertIn('id="outcomes"', home)
+        self.assertIn('id="portals"', home)
+        self.assertEqual(len(re.findall(r'class="project-card\b', home)), 4)
         self.assertIn('https://hkust-feiyue.github.io/', home)
-        self.assertIn('https://hkust-elpa.vercel.app/', home)
-        self.assertIn('https://github.com/HAI-HKUST/HKUST-GZ-Resume', home)
+        self.assertNotIn('hkust-elpa', home)
+        self.assertNotIn('HKUST-GZ-Resume', home)
+        self.assertNotIn('UniWAM', home)
+        self.assertNotIn('data-counter=', home)
         self.assertIn('id="ecosystem"', home)
         self.assertEqual(len(re.findall(r'class="eco-status"', home)), 4)
 
         collab = (ROOT / "collaboration.html").read_text(encoding="utf-8")
-        for anchor in ('id="featured-projects"', 'id="showcase-mechanism"', 'id="project-board"', 'id="open-source"', 'id="talk-formats"'):
+        for anchor in ('id="showcase-mechanism"', 'id="project-board"', 'id="open-source"', 'id="talk-formats"'):
             self.assertIn(anchor, collab)
+        self.assertNotIn('id="featured-projects"', collab)
+        self.assertNotIn('hkust-elpa', collab)
+        self.assertNotIn('HKUST-GZ-Resume', collab)
 
         events = (ROOT / "events.html").read_text(encoding="utf-8")
         self.assertIn('data-talks-list="upcoming"', events)
         self.assertIn('id="event-formats"', events)
+        self.assertNotIn('UniWAM', events)
         self.assertEqual(len(re.findall(r'class="feature-card\b', events)), 4)
 
         team = (ROOT / "team.html").read_text(encoding="utf-8")

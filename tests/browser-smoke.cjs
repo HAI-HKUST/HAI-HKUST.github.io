@@ -132,15 +132,13 @@ const server = http.createServer((req, res) => {
         }
         if (filename === 'index.html') {
           assert.equal(await page.locator('#benefits .benefit-card').count(), 5);
-          assert.equal(await page.locator('#outcomes .project-card').count(), 4);
+          assert.equal(await page.locator('#portals .project-card').count(), 4);
           assert.equal(await page.locator('#ecosystem .program-card').count(), 4);
-          assert.match(await page.locator('#outcomes a[data-feiyue-link]').first().getAttribute('href'), /\?lang=zh-CN$/);
+          assert.match(await page.locator('#portals a[data-feiyue-link]').first().getAttribute('href'), /\?lang=zh-CN$/);
         }
         if (filename === 'collaboration.html') {
-          assert.equal(await page.locator('#featured-projects .project-card').count(), 3);
           assert.equal(await page.locator('#showcase-mechanism .feature-card').count(), 2);
           assert.equal(await page.locator('#project-board .project-card').count(), 3);
-          assert.match(await page.locator('#featured-projects a[data-feiyue-link]').first().getAttribute('href'), /\?lang=zh-CN$/);
         }
         if (filename === 'events.html') {
           assert.equal(await page.locator('#event-formats .feature-card').count(), 4);
