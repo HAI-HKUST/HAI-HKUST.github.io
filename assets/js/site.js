@@ -21,7 +21,7 @@ function navLink(file, key, page) {
 function brandLink(size) {
   return `<a class="brand" href="index.html">
     <img class="brand-mark" src="assets/images/brand/hai-hkust.png" width="${size}" height="${size}" alt="">
-    <span class="brand-name"><span></span><small></small></span>
+    <span class="brand-name"></span>
   </a>`;
 }
 
@@ -144,8 +144,7 @@ function setLanguage(requested) {
     if (dict[key] !== undefined) el.textContent = dict[key];
   });
   document.querySelectorAll('.brand-name').forEach((name) => {
-    renderBrandName(name.firstElementChild, lang);
-    renderBrandName(name.lastElementChild, lang === 'en' ? 'zh' : 'en');
+    renderBrandName(name, lang);
     name.closest('.brand').setAttribute('aria-label', `${dict.brandSchool} ${dict.brandCommunity}`);
   });
   const toggle = document.getElementById('langToggle');
