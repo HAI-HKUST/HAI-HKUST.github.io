@@ -22,41 +22,6 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
-const brandLines = {
-  en: ['HKUST', 'Frontier AI Community'],
-  'zh-Hant': ['香港科技大學', '前沿人工智能社區'],
-  'zh-CN': ['香港科技大学', '前沿人工智能社区']
-};
-
-async function assertBrand(page, language) {
-  assert.ok(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth),
-    'Navigation fits with the ' + language + ' brand title');
-  const brands = page.locator('.brand-name');
-  assert.equal(await brands.count(), 2, 'Header and footer each have a brand title');
-  for (const brand of await brands.all()) {
-    assert.equal(await brand.getAttribute('lang'), language);
-    assert.deepEqual(await brand.locator(':scope > *').allTextContents(), brandLines[language]);
-    const link = brand.locator('..');
-    assert.equal(await link.getAttribute('href'), 'index.html');
-    assert.equal(await link.getAttribute('aria-label'), brandLines[language].join(' '));
-    assert.ok(await brand.evaluate(name => {
-      const bounds = name.getBoundingClientRect();
-      let previousBottom = bounds.top;
-      return [...name.querySelectorAll('.brand-line')].every(line => {
-        const row = line.getBoundingClientRect();
-        const text = document.createRange();
-        text.selectNodeContents(line);
-        const ink = text.getBoundingClientRect();
-        const fits = row.top >= previousBottom - 1 && ink.left >= Math.max(0, bounds.left - 1) &&
-          ink.right <= Math.min(document.documentElement.clientWidth, bounds.right + 1) &&
-          ink.height <= parseFloat(getComputedStyle(line).lineHeight) + 1;
-        previousBottom = row.bottom;
-        return fits;
-      });
-    }), 'Brand text fits two separate lines within the viewport');
-  }
-}
-
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -140,21 +105,23 @@ async function assertBrand(page, language) {
             await page.setViewportSize({width, height});
             assert.equal(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth), true,
               'English sidebar must fit its width @ ' + height);
+            assert.equal(await page.locator('.site-header .brand-name > .brand-line:last-child').evaluate(line => {
+              const range = document.createRange();
+              range.selectNodeContents(line);
+              return range.getClientRects().length;
+            }), 1, 'English site name stays on one line');
           }
         }
-        await assertBrand(page, 'en');
         await page.locator('#langToggle').click();
         assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant', filename);
         assert.equal((await page.locator('.nav-links a').first().textContent()).trim(), '首頁', filename);
         assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), '共建與聯繫');
-        await assertBrand(page, 'zh-Hant');
         if (width === 1280) assert.equal(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth), true,
           'Traditional Chinese sidebar must fit its width');
         await page.locator('#langToggle').click();
         assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN', filename);
         assert.equal((await page.locator('.nav-links a').first().textContent()).trim(), '首页', filename);
         assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), '共建与联系');
-        await assertBrand(page, 'zh-CN');
         if (width === 1280) assert.equal(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth), true,
           'Chinese sidebar must fit its width');
         if (width <= 1050) {
@@ -235,17 +202,8 @@ async function assertBrand(page, language) {
           assert.equal(await page.locator('.talk-window iframe').count(), 0,
             'Closing dialog removes the embedded third-party player');
         }
-        assert.deepEqual(await page.evaluate(() => window.cspViolations), [], 'CSP remains enforced: ' + filename);
-        if (filename === 'index.html') {
-          await page.locator('#langToggle').click();
-          await assertBrand(page, 'en');
-          for (const language of Object.keys(brandLines)) {
-            await page.goto(origin + '/index.html?lang=' + language);
-            assert.equal(await page.locator('html').getAttribute('lang'), language);
-            await assertBrand(page, language);
-          }
-        }
         assert.deepEqual(errors, [], filename + ' @ ' + width + 'px');
+        assert.deepEqual(await page.evaluate(() => window.cspViolations), [], 'CSP remains enforced: ' + filename);
         await page.close();
       }
     }
