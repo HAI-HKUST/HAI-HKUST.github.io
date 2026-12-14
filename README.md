@@ -40,14 +40,18 @@ favicon、应用图标和 manifest 统一保留在 `assets/favicon/`。源码中
 
 中英文继续共用 URL，保留默认英文、已保存偏好及查询参数覆盖；没有独立静态语言页面，因此不声明独立语言版本的 hreflang。新增独立语言 URL 时再统一扩展 canonical 与站点地图。
 
-## 推荐部署：GitHub Actions
+## 双仓发布
 
-1. 将本目录中的网站文件推送到仓库根目录（默认分支 `main`）。
-2. 打开仓库 `Settings → Pages`。
-3. 在 `Build and deployment → Source` 中选择 `GitHub Actions`。
-4. 打开 `Actions`，等待 `Deploy static content to Pages` 完成。
+Source 仓库存放网站源码。推送 Source 的 `main` 或在 `main` 手动运行工作流时，Actions 构建并验证 `_site/`，再用 GitHub App 安装令牌把产物同步到同一组织的独立 Published 仓库的 `main`。Published 根目录由工作流管理，陈旧文件会随同步移除。PR 只运行检查。
 
-GitHub Actions 仅上传 _site/ 中的公开 HTML、assets、robots.txt、sitemap.xml 和 .nojekyll，不会发布开发脚本、测试、工作流或仓库元数据。
+Published 的 [`build-info.json`](https://hai-hkust.github.io/build-info.json) 记录生成已发布版本的 Source 仓库、提交、Actions 运行和构建时间。相同产物的重跑沿用上一发布记录。
+
+上线前由组织所有者准备仓库和权限：
+
+1. 当前站点使用 `HAI-HKUST/HAI-HKUST.github.io` 的 Actions 部署。若要保留 `https://hai-hkust.github.io/`，切换时应由该组织同名 Pages 仓库担任 Published，并为 Source 确定独立仓库。先安排源码、历史和维护入口的迁移，再把生成产物指向 Published。
+2. 初始化 Published 的 `main`，允许发布 App 推送，并将 Published 的 Pages 发布源设为 `Deploy from a branch → main → /(root)`。
+3. 将拥有仓库 `Contents: Read and write` 权限的 GitHub App 安装到组织，并授权访问 Published。在 Source 的 Actions variables 设置 `PUBLISHED_REPOSITORY`（只有仓库名）和 `PUBLISH_APP_ID`，在 Actions secrets 设置 `PUBLISH_APP_PRIVATE_KEY`。
+4. 首次发布后核对 Published 提交、Pages 部署和线上 `build-info.json` 中的 Source SHA。
 
 ## 更新 Talk 内容
 

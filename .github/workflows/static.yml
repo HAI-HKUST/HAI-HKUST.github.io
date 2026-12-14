@@ -1,4 +1,4 @@
-name: Validate and deploy static site
+name: Validate and publish static site
 
 on:
   push:
@@ -11,25 +11,22 @@ permissions:
 
 concurrency:
   group: hai-site-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref == 'refs/heads/main' && github.ref || github.sha }}
+          persist-credentials: false
       - name: Verify source and built site
         run: |
           python3 -m unittest discover -s tests -p 'test_*.py' -v
           python3 scripts/build_site.py --build
           for file in assets/js/*.js; do node --check "$file"; done
 
-  browser-smoke:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build public artifact
-        run: python3 scripts/build_site.py --build
       - name: Install pinned browser test tooling (CI only)
         run: |
           npm install --no-save --package-lock=false playwright@1.64.1
@@ -37,24 +34,44 @@ jobs:
       - name: Exercise published pages in Chromium
         run: node tests/browser-smoke.cjs
 
-  deploy:
-    if: github.event_name != 'pull_request'
-    needs: [validate, browser-smoke]
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Assemble verified static artifact
-        run: python3 scripts/build_site.py --build
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - name: Check publication target
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        id: target
+        env:
+          PUBLISHED_REPOSITORY: ${{ vars.PUBLISHED_REPOSITORY }}
+        run: |
+          source_name="${GITHUB_REPOSITORY#*/}"
+          if [[ ! "$PUBLISHED_REPOSITORY" =~ ^[a-zA-Z0-9_-][a-zA-Z0-9_.-]*$ ||
+                "${PUBLISHED_REPOSITORY,,}" == "${source_name,,}" ]]; then
+            echo '::error::Set PUBLISHED_REPOSITORY to the name of a separate artifact repository under the same owner.'
+            exit 1
+          fi
+          echo "repository=$PUBLISHED_REPOSITORY" >> "$GITHUB_OUTPUT"
+      - name: Create short-lived publishing token
+        if: steps.target.outcome == 'success'
+        id: app
+        uses: actions/create-github-app-token@v2
         with:
-          path: _site
-      - uses: actions/deploy-pages@v5
-        id: deployment
+          app-id: ${{ vars.PUBLISH_APP_ID }}
+          private-key: ${{ secrets.PUBLISH_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ steps.target.outputs.repository }}
+          permission-contents: write
+      - name: Check out Published
+        if: steps.target.outcome == 'success'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/${{ steps.target.outputs.repository }}
+          ref: main
+          path: published
+          token: ${{ steps.app.outputs.token }}
+      - name: Publish changed output
+        if: steps.target.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
+        run: |
+          bot_id="$(gh api "/users/${APP_SLUG}[bot]" --jq .id)"
+          git -C published config user.name "${APP_SLUG}[bot]"
+          git -C published config user.email "${bot_id}+${APP_SLUG}[bot]@users.noreply.github.com"
+          bash scripts/publish_site.sh
