@@ -52,9 +52,8 @@ function injectLayout() {
           <a class="nav-github-mobile" href="https://github.com/HAI-HKUST" target="_blank" rel="noopener noreferrer">${githubIcon}<span data-i18n="footerGitHub"></span></a>
         </nav>
         <div class="nav-actions">
-          <a class="nav-github" href="https://github.com/HAI-HKUST" target="_blank" rel="noopener noreferrer" aria-label="HAI-HKUST GitHub">${githubIcon}</a>
-          <button class="theme-toggle" id="themeToggle" type="button" data-mode="system" aria-label="System theme">${themeIcon}</button>
           <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language"><span lang="en">EN</span><span aria-hidden="true">/</span><span lang="zh-Hant">繁</span><span aria-hidden="true">/</span><span lang="zh-CN">简</span></button>
+          <button class="theme-toggle" id="themeToggle" type="button" data-mode="system" aria-label="System theme">${themeIcon}<span class="theme-label">System</span></button>
           <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="navLinks"><span></span></button>
         </div>
       </div>
@@ -181,6 +180,7 @@ function initTheme() {
   const button = document.getElementById('themeToggle');
   if (!button) return;
   const root = document.documentElement;
+  const labelEl = button.querySelector('.theme-label');
   const sync = () => {
     const mode = root.dataset.theme === 'light' || root.dataset.theme === 'dark' ? root.dataset.theme : 'system';
     const next = THEME_MODES[(THEME_MODES.indexOf(mode) + 1) % THEME_MODES.length];
@@ -191,7 +191,13 @@ function initTheme() {
       light: dict.themeLight || 'Light mode',
       dark: dict.themeDark || 'Dark mode'
     };
+    const shortNames = {
+      system: dict.themeSystemShort || 'System',
+      light: dict.themeLightShort || 'Light',
+      dark: dict.themeDarkShort || 'Dark'
+    };
     button.dataset.mode = mode;
+    if (labelEl) labelEl.textContent = shortNames[mode];
     const label = lang === 'zh'
       ? `当前${names[mode]}，切换到${names[next]}`
       : lang === 'zh-Hant'

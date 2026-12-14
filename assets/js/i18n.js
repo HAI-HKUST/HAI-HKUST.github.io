@@ -16,6 +16,9 @@ export const translations = {
     "themeSystem": "跟随系统",
     "themeLight": "浅色模式",
     "themeDark": "深色模式",
+    "themeSystemShort": "系统",
+    "themeLightShort": "浅色",
+    "themeDarkShort": "深色",
 
     "homeEyebrow": "HKUST · FRONTIER AI COMMUNITY",
     "homeTitle1": "洞见",
@@ -381,6 +384,9 @@ export const translations = {
     "themeSystem": "跟隨系統",
     "themeLight": "淺色模式",
     "themeDark": "深色模式",
+    "themeSystemShort": "系統",
+    "themeLightShort": "淺色",
+    "themeDarkShort": "深色",
 
     "homeEyebrow": "HKUST · FRONTIER AI COMMUNITY",
     "homeTitle1": "洞見",
@@ -746,6 +752,9 @@ export const translations = {
     "themeSystem": "System theme",
     "themeLight": "Light mode",
     "themeDark": "Dark mode",
+    "themeSystemShort": "System",
+    "themeLightShort": "Light",
+    "themeDarkShort": "Dark",
 
     "homeEyebrow": "HKUST · FRONTIER AI COMMUNITY",
     "homeTitle1": "See into the ",
