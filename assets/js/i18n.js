@@ -1,7 +1,7 @@
 export const translations = {
   "zh": {
-    "brand": "香港科技大学前沿人工智能社区",
-    "brandSub": "HKUST Frontier AI Community",
+    "brandSchool": "香港科技大学",
+    "brandCommunity": "前沿人工智能社区",
     "navHome": "首页",
     "navTalks": "学术分享",
     "navEvents": "社区活动",
@@ -365,8 +365,8 @@ export const translations = {
     "link6Desc": "开源中文 LaTeX 简历模板，支持 Overleaf 与本地 XeLaTeX 编译，可自定义配色、字体和栏目布局。"
   },
   "zh-Hant": {
-    "brand": "香港科技大學前沿人工智能社區",
-    "brandSub": "HKUST Frontier AI Community",
+    "brandSchool": "香港科技大學",
+    "brandCommunity": "前沿人工智能社區",
     "navHome": "首頁",
     "navTalks": "學術分享",
     "navEvents": "社區活動",
@@ -730,8 +730,8 @@ export const translations = {
     "link6Desc": "開源中文 LaTeX 簡歷模板，支援 Overleaf 與本地 XeLaTeX 編譯，可自訂配色、字體和欄目佈局。"
   },
   "en": {
-    "brand": "HKUST Frontier AI Community",
-    "brandSub": "香港科技大学前沿人工智能社区",
+    "brandSchool": "HKUST",
+    "brandCommunity": "Frontier AI Community",
     "navHome": "Home",
     "navTalks": "Talks",
     "navEvents": "Events",

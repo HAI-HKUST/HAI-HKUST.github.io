@@ -18,6 +18,13 @@ function navLink(file, key, page) {
   return `<a href="${file}" class="${active ? 'active' : ''}" ${active ? 'aria-current="page"' : ''} data-i18n="${key}"></a>`;
 }
 
+function brandLink(size) {
+  return `<a class="brand" href="index.html">
+    <img class="brand-mark" src="assets/images/brand/hai-hkust.png" width="${size}" height="${size}" alt="">
+    <span class="brand-name"><span></span><small></small></span>
+  </a>`;
+}
+
 function injectLayout() {
   if (isEmbedded()) {
     document.body.classList.add('talk-embed');
@@ -33,10 +40,7 @@ function injectLayout() {
   if (header) header.innerHTML = `
     <header class="site-header">
       <div class="nav-wrap">
-        <a class="brand" href="index.html" aria-label="HKUST Frontier AI Community">
-          <img class="brand-mark" src="assets/images/brand/hai-hkust.png" width="56" height="56" alt="">
-          <span class="brand-name"><span data-i18n="brand"></span><small data-i18n="brandSub"></small></span>
-        </a>
+        ${brandLink(56)}
         <nav class="nav-links" id="navLinks" aria-label="Main navigation">
           ${navLink('index.html', 'navHome', page)}
           ${navLink('talks.html', 'navTalks', page)}
@@ -60,7 +64,7 @@ function injectLayout() {
       <div class="container">
         <div class="footer-grid">
           <div class="footer-brand">
-            <a class="brand" href="index.html"><img class="brand-mark" src="assets/images/brand/hai-hkust.png" width="52" height="52" alt=""><span class="brand-name"><span data-i18n="brand"></span><small data-i18n="brandSub"></small></span></a>
+            ${brandLink(52)}
             <p data-i18n="footerIntro"></p>
           </div>
           <div class="footer-nav">
@@ -112,6 +116,23 @@ function rememberLanguage(lang) {
   try { localStorage.setItem(languageStorageKey, lang); } catch {}
 }
 
+function renderBrandName(element, lang) {
+  const { brandSchool, brandCommunity } = translations[lang];
+  const school = document.createElement('span');
+  const community = document.createElement('span');
+  school.className = community.className = 'brand-line';
+  school.textContent = brandSchool;
+  community.textContent = brandCommunity;
+  if (lang !== 'en') {
+    const accent = document.createElement('span');
+    accent.className = 'brand-accent';
+    accent.textContent = brandCommunity.slice(0, -2);
+    community.replaceChildren(accent, brandCommunity.slice(-2));
+  }
+  element.lang = LOCALES[lang].html;
+  element.replaceChildren(school, community);
+}
+
 function setLanguage(requested) {
   const lang = normalizeLang(requested) || 'en';
   const locale = LOCALES[lang];
@@ -121,28 +142,11 @@ function setLanguage(requested) {
   document.querySelectorAll('[data-i18n]').forEach((el) => {
     const key = el.dataset.i18n;
     if (dict[key] !== undefined) el.textContent = dict[key];
-    if ((key === 'brand' || key === 'brandSub') && el.closest('.site-header, .footer-brand')) {
-      const isZh = dict[key] === translations.zh.brand;
-      const isHant = dict[key] === translations['zh-Hant'].brand;
-      const parts = isZh
-        ? ['香港科技大学', '前沿人工智能社区']
-        : isHant
-          ? ['香港科技大學', '前沿人工智能社區']
-          : ['HKUST Frontier AI Community'];
-      el.replaceChildren(...parts.map((part) => {
-        const line = document.createElement('span');
-        line.className = 'brand-line';
-        line.textContent = part;
-        return line;
-      }));
-      if (isZh || isHant) {
-        const line = el.lastChild;
-        const accent = document.createElement('span');
-        accent.className = 'brand-accent';
-        accent.textContent = '前沿人工智能';
-        line.replaceChildren(accent, document.createTextNode(isHant ? '社區' : '社区'));
-      }
-    }
+  });
+  document.querySelectorAll('.brand-name').forEach((name) => {
+    renderBrandName(name.firstElementChild, lang);
+    renderBrandName(name.lastElementChild, lang === 'en' ? 'zh' : 'en');
+    name.closest('.brand').setAttribute('aria-label', `${dict.brandSchool} ${dict.brandCommunity}`);
   });
   const toggle = document.getElementById('langToggle');
   if (toggle) {

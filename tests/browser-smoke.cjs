@@ -22,6 +22,27 @@ const server = http.createServer((req, res) => {
   fs.createReadStream(file).pipe(res);
 });
 
+async function assertBrand(page, primary, secondary) {
+  for (const brand of await page.locator('.brand-name').all()) {
+    assert.deepEqual(await brand.locator(':scope > span > .brand-line').allTextContents(), primary);
+    assert.deepEqual(await brand.locator(':scope > small > .brand-line').allTextContents(), secondary);
+    assert.ok(await brand.evaluate(name => {
+      const bounds = name.getBoundingClientRect();
+      let previousBottom = bounds.top;
+      return [...name.querySelectorAll('.brand-line')].every(line => {
+        const row = line.getBoundingClientRect();
+        const text = document.createRange();
+        text.selectNodeContents(line);
+        const ink = text.getBoundingClientRect();
+        const fits = row.top >= previousBottom - 1 && ink.left >= bounds.left - 1 &&
+          ink.right <= bounds.right + 1 && ink.height <= parseFloat(getComputedStyle(line).lineHeight) + 1;
+        previousBottom = row.bottom;
+        return fits;
+      });
+    }), 'Brand text fits four separate lines');
+  }
+}
+
 (async () => {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const origin = 'http://127.0.0.1:' + server.address().port;
@@ -105,23 +126,23 @@ const server = http.createServer((req, res) => {
             await page.setViewportSize({width, height});
             assert.equal(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth), true,
               'English sidebar must fit its width @ ' + height);
-            assert.equal(await page.locator('.site-header .brand-name>span .brand-line').evaluate(line => {
-              const range = document.createRange();
-              range.selectNodeContents(line);
-              return range.getClientRects().length;
-            }), 1, 'English site name stays on one line');
           }
         }
+        const enBrand = ['HKUST', 'Frontier AI Community'];
+        const zhBrand = ['香港科技大学', '前沿人工智能社区'];
+        await assertBrand(page, enBrand, zhBrand);
         await page.locator('#langToggle').click();
         assert.equal(await page.locator('html').getAttribute('lang'), 'zh-Hant', filename);
         assert.equal((await page.locator('.nav-links a').first().textContent()).trim(), '首頁', filename);
         assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), '共建與聯繫');
+        await assertBrand(page, ['香港科技大學', '前沿人工智能社區'], enBrand);
         if (width === 1280) assert.equal(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth), true,
           'Traditional Chinese sidebar must fit its width');
         await page.locator('#langToggle').click();
         assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN', filename);
         assert.equal((await page.locator('.nav-links a').first().textContent()).trim(), '首页', filename);
         assert.equal(await page.locator('#navLinks a[href="team.html"]').textContent(), '共建与联系');
+        await assertBrand(page, zhBrand, enBrand);
         if (width === 1280) assert.equal(await page.locator('.site-header .nav-wrap').evaluate(nav => nav.scrollWidth <= nav.clientWidth), true,
           'Chinese sidebar must fit its width');
         if (width <= 1050) {
