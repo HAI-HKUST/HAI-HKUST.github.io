@@ -1,6 +1,6 @@
-import { translations } from './i18n.js';
-import { initTalks, refreshTalks } from './talks.js';
-import { hardenExternalLinks, isEmbedded } from './util.js';
+import { translations } from './i18n.js?v=413f733df502';
+import { initTalks, refreshTalks } from './talks.js?v=413f733df502';
+import { hardenExternalLinks, isEmbedded } from './util.js?v=413f733df502';
 
 let pageController;
 function listen(target, event, handler, options = {}) {
@@ -20,7 +20,7 @@ function navLink(file, key, page) {
 
 function brandLink(size) {
   return `<a class="brand" href="index.html">
-    <img class="brand-mark" src="assets/images/brand/hai-hkust.png" width="${size}" height="${size}" alt="">
+    <img class="brand-mark" src="assets/images/brand/hai-hkust.png?v=413f733df502" width="${size}" height="${size}" alt="">
     <span class="brand-name"></span>
   </a>`;
 }

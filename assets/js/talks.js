@@ -1,6 +1,6 @@
-import { translations } from './i18n.js';
-import { talksByStatus, getTalkById } from './talks-data.js';
-import { updatePageMetadata } from './util.js';
+import { translations } from './i18n.js?v=413f733df502';
+import { talksByStatus, getTalkById } from './talks-data.js?v=413f733df502';
+import { updatePageMetadata } from './util.js?v=413f733df502';
 import {
   drivePreviewUrl,
   driveViewUrl,
@@ -11,7 +11,7 @@ import {
   localized,
   setText,
   talkPageUrl
-} from './util.js';
+} from './util.js?v=413f733df502';
 
 let dialogReturnFocus = null;
 let inertedElements = [];

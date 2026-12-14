@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://hai-hkust.github.io/sitemap.xml

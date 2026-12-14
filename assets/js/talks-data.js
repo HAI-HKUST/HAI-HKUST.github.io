@@ -13,7 +13,7 @@ export const talks = [
     video: {
       tencentUrl: 'https://meeting.tencent.com/crm/l5GBa6Yg90'
     },
-    photo: 'assets/images/speakers/song-wenxuan.jpg',
+    photo: 'assets/images/speakers/song-wenxuan.jpg?v=413f733df502',
     zh: {
       coverTitle: 'UniWAM · 人机联合训练',
       slot: '第二场分享',

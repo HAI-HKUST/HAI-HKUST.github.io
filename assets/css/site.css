@@ -1000,7 +1000,7 @@ a.link-card:focus-visible .link-cta::after {
   z-index: 0;
   background:
     linear-gradient(108deg, rgba(6, 21, 44, 0.94) 0%, rgba(6, 21, 44, 0.84) 52%, rgba(10, 31, 64, 0.72) 100%),
-    url("../images/backgrounds/two-campuses.jpg") center / cover no-repeat;
+    url("../images/backgrounds/two-campuses.jpg?v=413f733df502") center / cover no-repeat;
 }
 
 .network-canvas {
@@ -1720,7 +1720,7 @@ a.link-card:focus-visible .link-cta::after {
   color: var(--white);
   background:
     linear-gradient(112deg, rgba(6, 21, 44, 0.92), rgba(0, 59, 122, 0.86)),
-    url("../images/backgrounds/cta.jpg") center / cover no-repeat;
+    url("../images/backgrounds/cta.jpg?v=413f733df502") center / cover no-repeat;
 }
 
 .cta-band-inner {
